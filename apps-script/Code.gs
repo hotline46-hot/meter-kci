@@ -1,0 +1,112 @@
+/**
+ * Backend for the meter-register app (GitHub Pages) — stores records in this Google Sheet.
+ * Passcodes live in Script Properties (SAVE_CODE, EXPORT_CODE), never in the public repo.
+ * One-time setup: fill the two codes below, run setup() once, then clear them again.
+ */
+const SETUP_SAVE_CODE = '';
+const SETUP_EXPORT_CODE = '';
+
+const SHEET = 'ทะเบียนมิเตอร์';
+const COLS = [
+  ['id','รหัสรายการ'],['kind','หมวดงาน'],['date','วันที่ (ค.ศ.)'],['job','ประเภทงาน'],['ca','CA'],
+  ['fname','ชื่อ-นามสกุล'],['village','บ้าน/หมู่'],['tambon','ตำบล'],['amphoe','อำเภอ'],['province','จังหวัด'],
+  ['peaOld','PEA เก่า/เดิม'],['typeOld','ประเภทเก่า'],['unitOld','หน่วยเก่า'],
+  ['peaNew','PEA ใหม่/ติดตั้ง'],['typeNew','ประเภทใหม่'],['unitNew','หน่วยใหม่'],
+  ['cause','สาเหตุชำรุด'],['by','ผู้ปฏิบัติงาน'],['note','หมายเหตุ'],['lat','Lat'],['lng','Long'],
+  ['at','บันทึกเมื่อ'],['edited','แก้ไขล่าสุด']
+];
+const KIND_TH = {replace:'สับเปลี่ยนมิเตอร์ชำรุด', install:'ติดตั้งมิเตอร์'};
+
+function setup() {
+  const p = PropertiesService.getScriptProperties();
+  if (SETUP_SAVE_CODE) p.setProperty('SAVE_CODE', SETUP_SAVE_CODE);
+  if (SETUP_EXPORT_CODE) p.setProperty('EXPORT_CODE', SETUP_EXPORT_CODE);
+  sheet_();
+  if (!p.getProperty('SAVE_CODE') || !p.getProperty('EXPORT_CODE')) throw new Error('ยังไม่ได้ตั้งรหัส: ใส่ SETUP_SAVE_CODE และ SETUP_EXPORT_CODE แล้วรัน setup() อีกครั้ง');
+}
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET, 0);
+    sh.getRange(1, 1, 1, COLS.length).setValues([COLS.map(c => c[1])]).setFontWeight('bold').setBackground('#ece3f7');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), COLS.length).setNumberFormat('@'); // keep leading zeros in CA/PEA
+    sh.setColumnWidths(1, COLS.length, 120);
+  }
+  return sh;
+}
+
+const out_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+const fmt_ = ms => ms ? Utilities.formatDate(new Date(Number(ms)), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss') : '';
+const parseTs_ = s => { if (!s) return ''; const d = new Date(String(s).replace(' ', 'T') + '+07:00'); return isNaN(d) ? '' : d.getTime(); };
+
+function toRow_(r) {
+  return COLS.map(([k]) => {
+    if (k === 'kind') return KIND_TH[r.kind] || KIND_TH.replace;
+    if (k === 'at' || k === 'edited') return fmt_(r[k]);
+    return r[k] == null ? '' : String(r[k]);
+  });
+}
+function fromRow_(v) {
+  const r = {};
+  COLS.forEach(([k], i) => {
+    let x = v[i];
+    if (x instanceof Date) x = Utilities.formatDate(x, 'Asia/Bangkok', k === 'date' ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm:ss');
+    x = x == null ? '' : String(x);
+    if (k === 'kind') x = x === KIND_TH.install || x === 'install' ? 'install' : 'replace';
+    if (k === 'at' || k === 'edited') x = parseTs_(x);
+    if ((k === 'lat' || k === 'lng') && x !== '') x = Number(x);
+    if (x !== '' || k === 'kind') r[k] = x;
+  });
+  return r;
+}
+
+function list_() {
+  const sh = sheet_(); const n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  return sh.getRange(2, 1, n, COLS.length).getValues().filter(v => v[0]).map(fromRow_);
+}
+
+// simple brute-force brake: 20 wrong codes in 10 minutes locks all writes for 10 minutes
+function codeOk_(kind, code) {
+  const c = CacheService.getScriptCache();
+  if (Number(c.get('fails') || 0) >= 20) return 'locked';
+  const want = PropertiesService.getScriptProperties().getProperty(kind === 'export' ? 'EXPORT_CODE' : 'SAVE_CODE');
+  if (want && String(code || '') === want) return 'ok';
+  c.put('fails', String(Number(c.get('fails') || 0) + 1), 600);
+  return 'bad';
+}
+
+function doGet() {
+  return out_({ok: true, rows: list_()});
+}
+
+function doPost(e) {
+  let b; try { b = JSON.parse(e.postData.contents); } catch (_) { return out_({ok: false, error: 'badjson'}); }
+  const chk = codeOk_(b.action === 'check' ? b.kind : 'save', b.code);
+  if (chk !== 'ok') return out_({ok: false, error: chk});
+  if (b.action === 'check') return out_({ok: true});
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = sheet_(); const n = sh.getLastRow() - 1;
+    const ids = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(v => String(v[0])) : [];
+    if (b.action === 'put' || b.action === 'bulk') {
+      const recs = b.action === 'put' ? [b.rec] : (b.recs || []);
+      recs.forEach(r => {
+        if (!r || !r.id) return;
+        const i = ids.indexOf(String(r.id));
+        if (i >= 0) sh.getRange(i + 2, 1, 1, COLS.length).setNumberFormat('@').setValues([toRow_(r)]);
+        else { sh.getRange(sh.getLastRow() + 1, 1, 1, COLS.length).setNumberFormat('@').setValues([toRow_(r)]); ids.push(String(r.id)); }
+      });
+      return out_({ok: true});
+    }
+    if (b.action === 'del') {
+      const i = ids.indexOf(String(b.id));
+      if (i >= 0) sh.deleteRow(i + 2);
+      return out_({ok: true});
+    }
+    return out_({ok: false, error: 'badaction'});
+  } finally { lock.releaseLock(); }
+}
