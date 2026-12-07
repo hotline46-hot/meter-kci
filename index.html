@@ -328,6 +328,15 @@ body.ki .form label:has(#iUOld),body:not(.ki) .form label:has(#iUOld){order:3}
 body.ki .form label:has(#iUNew),body:not(.ki) .form label:has(#iUNew){order:6}
 body .form label{font-size:14px}
 }
+@media(max-width:480px){
+body .form{gap:10px 10px}body .form label{gap:4px}
+#posHint,#geoHint,#ceHint{display:none!important}
+body .form label:has(#iPos){display:grid!important;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 8px;align-items:end}
+body .form label:has(#iPos)>span:first-child{grid-column:1/-1}body .form label:has(#iPos) .tp{grid-column:1}body .form label:has(#iPos) #iLine{grid-column:2}
+body .form .geor{display:flex!important;gap:8px;align-items:stretch}body .form .geor input{flex:1;min-width:0}body .form #gpsBtn{flex:none;white-space:nowrap;padding:0 12px;font-size:14px}
+body .form #iNote{min-height:46px;height:46px}
+body .form{align-items:end}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -396,10 +405,10 @@ body .form label{font-size:14px}
   <h2 id="formTitle">บันทึกการสับเปลี่ยนมิเตอร์</h2>
   <form id="form" class="form" autocomplete="off">
     <label class="i"><span>ประเภทงาน <span class="req">*</span></span><select id="iJob"><option value="">— เลือกประเภทงาน —</option><option>งานติดตั้งใหม่</option><option>งานเพิ่มขนาด</option><option>งานย้ายจุดติดตั้ง</option><option>งานไฟฟ้าชั่วคราว</option><option>งานยกเลิกไฟชั่วคราวเป็นมิเตอร์ถาวร</option><option>งานเลิกใช้ไฟ</option></select></label>
-    <label class="i"><span>จุดติดตั้ง</span><input type="hidden" id="iPos"><span class="tp"><select id="iPosA" aria-label="จุดติดตั้ง ด้าน"><option value="">ด้าน</option><option>1S</option><option>2S</option><option>3S</option><option>4S</option></select><select id="iPosB" aria-label="จุดติดตั้ง เครื่องที่"><option value="">ลำดับ</option><option>01</option><option>02</option><option>03</option><option>04</option></select></span><small class="hint" style="margin:0" id="posHint">บันทึกเป็นคำเดียว เช่น 1S01</small><select id="iLine" aria-label="เฟสที่ต่อ"><option value="">เฟสที่ต่อ (A / B / C / ABC)</option><option>A</option><option>B</option><option>C</option><option>ABC</option></select></label><label><span>หมายเลข CA</span><input id="iCa" class="mono" inputmode="numeric"></label>
+    <label class="i"><span>จุดติดตั้ง</span><input type="hidden" id="iPos"><span class="tp"><select id="iPosA" aria-label="จุดติดตั้ง ด้าน"><option value="">ด้าน</option><option>1S</option><option>2S</option><option>3S</option><option>4S</option></select><select id="iPosB" aria-label="จุดติดตั้ง เครื่องที่"><option value="">ลำดับ</option><option>01</option><option>02</option><option>03</option><option>04</option></select></span><small class="hint" style="margin:0" id="posHint">บันทึกเป็นคำเดียว เช่น 1S01</small><select id="iLine" aria-label="เฟสที่ต่อ"><option value="">เฟสที่ต่อ</option><option>A</option><option>B</option><option>C</option><option>ABC</option></select></label><label><span>หมายเลข CA</span><input id="iCa" class="mono" inputmode="numeric"></label>
     <label><span><span class="kd">วันที่สับเปลี่ยน</span> <span class="req">*</span></span><input id="iDate" type="date" required></label>
     <label class="o"><span>สาเหตุที่ชำรุด</span><select id="iCause"><option value="">— เลือกสาเหตุ —</option><option>ขดลวดทองแดงไหม้ เนื่องจากใช้ไฟเกินพิกัด</option><option>ฝาครอบแตก</option><option>หมุนถอยหลัง</option><option>ตราตะกั่วของมิเตอร์ชำรุด</option><option>ตามวาระ</option><option>ไม่หมุน</option><option>หมุนติดขัด</option><option>ช็อตไหม้</option><option>อื่นๆ</option></select></label>
-    <label class="o up"><span><span class="ko">PEA NO. มิเตอร์เก่า (ชำรุด)</span> <span class="req">*</span></span><input id="iOld" class="mono" required></label>
+    <label class="o up"><span><span class="ko">PEA NO. เก่า (ชำรุด)</span> <span class="req">*</span></span><input id="iOld" class="mono" required></label>
     <label class="o up"><span class="kto">ประเภทมิเตอร์เก่า</span><span class="tp"><select id="iTOld"><option value="">— เลือกประเภท —</option><option>5(6)</option><option>5(15)</option><option>15(45)</option><option>30(100)</option><option>5(100)</option><option>TOU5(45)</option><option>TOU5(100)</option></select><select id="iPOld" class="ph" aria-label="เฟส/สาย"><option value="">เฟส/สาย</option><option>1P 2W</option><option>3P 4W</option></select></span></label>
     <label class="o up"><span class="kuo">หน่วยมิเตอร์เก่า</span><input id="iUOld" class="mono" inputmode="decimal"></label>
     <label><span><span class="kn">PEA NO. มิเตอร์ใหม่</span> <span class="req">*</span></span><input id="iNew" class="mono" required></label>
@@ -817,7 +826,7 @@ function updLabels(){updCauses();posSync();
   const I=kind==='install',J=$('#iJob').value,U=I&&TWO(J),TJ=J===TEMPJ;document.body.classList.toggle('kup',U);
   const O=TJ?'มิเตอร์ชั่วคราว':'มิเตอร์ลูกเดิม',N=TJ?'มิเตอร์ใหม่ (ถาวร)':'มิเตอร์ลูกใหม่';
   $('.kd').textContent=I?'วันที่ปฏิบัติงาน':'วันที่สับเปลี่ยน';
-  $('.ko').textContent=U?'PEA NO. '+O:'PEA NO. มิเตอร์เก่า (ชำรุด)';$('.kto').textContent=U?'ขนาด'+O:'ประเภทมิเตอร์เก่า';$('.kuo').textContent=U?'หน่วย'+O:'หน่วยมิเตอร์เก่า';
+  $('.ko').textContent=U?'PEA NO. '+O:'PEA NO. เก่า (ชำรุด)';$('.kto').textContent=U?'ขนาด'+O:'ประเภทมิเตอร์เก่า';$('.kuo').textContent=U?'หน่วย'+O:'หน่วยมิเตอร์เก่า';
   $('.kn').textContent=U?'PEA NO. '+N:I?'PEA NO. มิเตอร์ที่ติดตั้ง':'PEA NO. มิเตอร์ใหม่';
   $('.kt').textContent=U?'ขนาด'+N:I?'ประเภทมิเตอร์':'ประเภทมิเตอร์ใหม่';$('.ku').textContent=U?'หน่วย'+N:I?'หน่วยมิเตอร์':'หน่วยมิเตอร์ใหม่';
   $('#iOld').required=!I||U;
