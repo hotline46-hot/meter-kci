@@ -1,6 +1,6 @@
 {
-  "name": "METER KCI",
-  "short_name": "METER KCI",
+  "name": "METER KCE",
+  "short_name": "METER KCE",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
