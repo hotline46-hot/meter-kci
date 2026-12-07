@@ -569,7 +569,7 @@ function renderMonth(){
   const [y,m]=ym.split('-');const prevYm=(m==='01'?(+y-1)+'-12':y+'-'+pad(+m-1));const prev=rows.filter(r=>(r.date||'').startsWith(prevYm)).length;
   const diff=list.length-prev;
   $('#mCard').innerHTML=`<h2 style="margin-bottom:4px">${esc(ymLabel(ym))}</h2>
-  <div class="big">${list.length}</div><p class="hint" style="margin-top:6px">${kind==='install'?'รายการงาน':'มิเตอร์ที่สับเปลี่ยน'} · ${diff===0?'เท่ากับ':diff>0?'มากกว่า':'น้อยกว่า'}เดือนก่อน${diff?(' '+Math.abs(diff)+' เครื่อง'):''} (${prev})${noNew&&kind==='replace'?` · ยังไม่ระบุ PEA ใหม่ ${noNew} รายการ`:''}</p>
+  <div class="big">${list.length}</div><p class="hint" style="margin-top:6px">${kind==='install'?'รายการงาน':'มิเตอร์ที่สับเปลี่ยน'}${noNew&&kind==='replace'?` · ยังไม่ระบุ PEA ใหม่ ${noNew} รายการ`:''}</p>
   ${causes.length?`<h3 style="font-size:16px;margin:16px 0 0">${kind==='install'?'แยกตามประเภทงาน':'แยกตามสาเหตุ'}</h3><div class="cause">${causes.map(([k,v])=>`<span>${esc(k)}</span><span class="num">${v}</span>`).join('')}</div>`:''}
   ${list.length?`<h3 style="font-size:16px;margin:16px 0 0">${kind==='install'?'มิเตอร์ที่ติดตั้งแยกตามประเภท':'มิเตอร์ใหม่แยกตามประเภท'}</h3><div class="cause">${types.map(([k,v])=>`<span>${esc(k)}</span><span class="num">${v}</span>`).join('')}</div>`:''}
   <div class="row"><button class="btn acc ex" id="expM" ${list.length?'':'disabled'}>ดาวน์โหลดรายงานเดือนนี้ (Excel)</button><select id="pdfScope" class="ex" style="width:auto" aria-label="รูปแบบรายงาน PDF"><option value="${kind}">PDF: เฉพาะ${kind==='install'?'งานติดตั้ง':'งานสับเปลี่ยน'}</option><option value="${kind==='install'?'replace':'install'}">PDF: เฉพาะ${kind==='install'?'งานสับเปลี่ยน':'งานติดตั้ง'}</option><option value="all">PDF: รวมทั้งสองงาน</option></select><button class="btn ex" id="pdfM">ส่งออก PDF</button><button class="btn ex" id="cpM" ${list.length?'':'disabled'}>คัดลอกสรุปเป็นข้อความ</button></div><p class="hint" id="mMsg"></p>
@@ -647,11 +647,11 @@ async function exportPdf(ym,scope,msgSel){
   const DHI=[['ลำดับ','n'],['วันที่'],['ประเภทงาน'],['CA / ผู้ใช้ไฟ'],['PEA เดิม'],['ขนาด'],['หน่วย','n'],['PEA ใหม่/ติดตั้ง'],['ขนาด'],['หน่วย','n']];
   const dtxt=(n,p)=>{const d=n-p;return d===0?'เท่าเดิม':(d>0?'+':'')+d};
   let kp='',sum='';
-  if(scope==='all'){kp=`<div><b>${R.length+I.length}</b>รวมทุกงาน</div><div><b>${R.length}</b>สับเปลี่ยน</div><div><b>${I.length}</b>ติดตั้ง</div><div><b>${pR+pI}</b>เดือนก่อน (${dtxt(R.length+I.length,pR+pI)})</div>`;
+  if(scope==='all'){kp=`<div><b>${R.length+I.length}</b>รวมทุกงาน</div><div><b>${R.length}</b>สับเปลี่ยน</div><div><b>${I.length}</b>ติดตั้ง</div>`;
     sum=(R.length?`<h3>งานสับเปลี่ยน: แยกตามสาเหตุ</h3>${twoCol('สาเหตุ',cnt(R,r=>r.cause,'ไม่ระบุ'))}`:'')+(I.length?`<h3>งานติดตั้ง: แยกตามประเภทงาน</h3>${twoCol('ประเภทงาน',cnt(I,r=>r.job,'ไม่ระบุ'))}`:'')+`<h3>มิเตอร์ใหม่/ที่ติดตั้ง แยกตามขนาด</h3>${twoCol('ขนาดมิเตอร์',cnt([...R,...I],r=>r.typeNew,'ไม่ระบุ'))}`}
-  else if(scope==='replace'){kp=`<div><b>${R.length}</b>เครื่องที่สับเปลี่ยน</div><div><b>${pR}</b>เดือนก่อน (${dtxt(R.length,pR)})</div><div><b>${R.filter(r=>!r.peaNew).length}</b>ยังไม่ระบุ PEA ใหม่</div>`;
+  else if(scope==='replace'){kp=`<div><b>${R.length}</b>เครื่องที่สับเปลี่ยน</div><div><b>${R.filter(r=>!r.peaNew).length}</b>ยังไม่ระบุ PEA ใหม่</div>`;
     sum=`<h3>สรุปแยกตามสาเหตุ</h3>${twoCol('สาเหตุ',cnt(R,r=>r.cause,'ไม่ระบุ'))}<h3>มิเตอร์ใหม่แยกตามขนาด</h3>${twoCol('ขนาดมิเตอร์',cnt(R,r=>r.typeNew,'ไม่ระบุ'))}`}
-  else{kp=`<div><b>${I.length}</b>รายการงาน</div><div><b>${pI}</b>เดือนก่อน (${dtxt(I.length,pI)})</div>`;
+  else{kp=`<div><b>${I.length}</b>รายการงาน</div>`;
     sum=`<h3>สรุปแยกตามประเภทงาน</h3>${twoCol('ประเภทงาน',cnt(I,r=>r.job,'ไม่ระบุ'))}<h3>มิเตอร์ที่ติดตั้งแยกตามขนาด</h3>${twoCol('ขนาดมิเตอร์',cnt(I,r=>r.typeNew,'ไม่ระบุ'))}`}
   const first=`<div class="lh"><img src="${LOGO2}" alt=""><div class="lt"><b>การไฟฟ้าส่วนภูมิภาค</b><span>PROVINCIAL ELECTRICITY AUTHORITY</span><span>กฟส.คำชะอี จ.มุกดาหาร</span></div><div class="lr">พิมพ์เมื่อ<br>${esc(printed)}</div></div><h1>${esc(title)}</h1><div class="kp">${kp}</div>${sum}`;
   const secs=[];if(scope!=='install')secs.push({lt:'รายการสับเปลี่ยนมิเตอร์ชำรุด',DH:DHR,rows:R,fn:rowR});if(scope!=='replace')secs.push({lt:'รายการงานติดตั้ง',DH:DHI,rows:I,fn:rowI});
