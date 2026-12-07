@@ -496,7 +496,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
   const old=editId&&allRows.find(x=>x.id===editId);
   r.kind=old?.kind||kind;r.id=editId||newId();r.at=old?.at||Date.now();r.edited=editId?Date.now():undefined;if(!r.edited)delete r.edited;
   $('#save').disabled=true;
-  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));if(wasEdit)tab('find');else $('#iCa').focus();if(CODE.export)exportCard(r)}
+  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));if(wasEdit)tab('find');else $('#iCa').focus();exportCard(r)}
   catch(err){$('#formMsg').textContent='บันทึกไม่สำเร็จ ('+(err.code||err.message)+')'}
   $('#save').disabled=false});
 
@@ -570,7 +570,7 @@ function cardHtml(r){
   <div class="ft">ออกรูปเมื่อ ${now.getDate()} ${THs[now.getMonth()]} ${now.getFullYear()+543} ${pad(now.getHours())}:${pad(now.getMinutes())} น.</div></div>`;
 }
 async function exportCard(r){
-  if(!await gate('export'))return;
+  if(!CODE.save&&!await gate('save'))return;
   if(!window.html2canvas){toast('ตัวสร้างรูปยังโหลดไม่เสร็จ ลองกดปุ่ม "รูป" ในแท็บค้นหาอีกครั้ง');return}
   const dl=DL;
   if(!dl){toast('หน้านี้ดาวน์โหลดรูปไม่ได้ในมุมมองนี้');return}
