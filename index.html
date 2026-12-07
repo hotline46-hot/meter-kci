@@ -282,6 +282,17 @@ header[data-fest=valentine]{background:radial-gradient(800px 360px at 85% -10%,#
 header[data-fest=songkran]{background:radial-gradient(800px 360px at 85% -10%,#7fe3ff77,transparent 60%),radial-gradient(500px 260px at 0% 110%,#ff8fc755,transparent 60%),linear-gradient(160deg,#0e7fa8,#123f73 75%)}
 header[data-fest=mother]{background:radial-gradient(800px 360px at 85% -10%,#8ec5ff77,transparent 60%),linear-gradient(160deg,#1f5fae,#163266 75%)}
 header[data-fest=father]{background:radial-gradient(800px 360px at 85% -10%,#ffe06677,transparent 60%),linear-gradient(160deg,#8a6a00,#3e2c00 75%)}
+header[data-fest=kids]{background:radial-gradient(700px 320px at 85% -10%,#ffd84d66,transparent 60%),radial-gradient(500px 260px at 0% 110%,#4dff8844,transparent 60%),linear-gradient(160deg,#2a7de1,#5b2bb5 80%)}
+header[data-fest=teacher]{background:radial-gradient(800px 360px at 85% -10%,#ffb34766,transparent 60%),linear-gradient(160deg,#a8541a,#4a2208 78%)}
+header[data-fest=buddha]{background:radial-gradient(800px 360px at 85% -10%,#ffd27a55,transparent 60%),linear-gradient(160deg,#8a4b0f,#3a1c04 78%)}
+header[data-fest=labour]{background:radial-gradient(800px 360px at 85% -10%,#ffc40066,transparent 60%),linear-gradient(160deg,#5b3a8c,#24113f 78%)}
+header[data-fest=queen]{background:radial-gradient(800px 360px at 85% -10%,#c9a2ff77,transparent 60%),linear-gradient(160deg,#6a3fb5,#2d1460 78%)}
+header[data-fest=king]{background:radial-gradient(800px 360px at 85% -10%,#ffe06677,transparent 60%),linear-gradient(160deg,#a07800,#4a3600 78%)}
+header[data-fest=moon]{background:radial-gradient(700px 320px at 90% -10%,#ffe8a333,transparent 60%),linear-gradient(170deg,#3a1033,#120a2a 80%)}
+header[data-fest=jay]{background:radial-gradient(800px 360px at 85% -10%,#fff59d88,transparent 60%),linear-gradient(160deg,#d4a600,#7a5200 78%)}
+header[data-fest=jay] .fest i{font-weight:700}
+header[data-fest=chula]{background:radial-gradient(800px 360px at 85% -10%,#ff9ec777,transparent 60%),linear-gradient(160deg,#9c2f62,#3f0f2a 78%)}
+header[data-fest=halloween]{background:radial-gradient(800px 360px at 85% -10%,#ff8c1a55,transparent 60%),linear-gradient(160deg,#3b1a4e,#120818 78%)}
 header[data-fest=loy]{background:radial-gradient(700px 320px at 90% -10%,#ffe8a333,transparent 60%),linear-gradient(170deg,#0f1d4a,#060b24 80%)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -792,19 +803,43 @@ connect();
 }
 </script>
 <script>
-/* seasonal themes by date (auto). Preview: ?fest=xmas|newyear|cny|valentine|songkran|mother|loy|father|off */
+/* seasonal themes by date (auto). Preview: ?fest=<key>  or ?fest=off */
 (function(){
-  var CNY={2027:'02-06',2028:'01-26',2029:'02-13',2030:'02-03',2031:'01-23',2032:'02-11'};
-  var LOY={2026:'11-24',2027:'11-13',2028:'11-01',2029:'11-20',2030:'11-09',2031:'10-29',2032:'11-16'};
+  /* lunar dates (Thai/Chinese calendars). mk=มาฆบูชา vs=วิสาขบูชา as=อาสาฬหบูชา ma=ไหว้พระจันทร์ cn=ตรุษจีน lk=ลอยกระทง */
+  var L={
+    2027:{cn:'02-06',mk:'02-21',vs:'05-20',as:'07-18',ma:'09-15',lk:'11-13'},
+    2028:{cn:'01-26',mk:'02-10',vs:'05-08',as:'07-06',ma:'10-03',lk:'11-01'},
+    2029:{cn:'02-13',mk:'02-27',vs:'05-27',as:'07-25',ma:'09-22',lk:'11-20'},
+    2030:{cn:'02-03',mk:'02-17',vs:'05-16',as:'07-14',ma:'09-12',lk:'11-09'},
+    2031:{cn:'01-23',lk:'11-28'},
+    2032:{cn:'02-11',lk:'11-17'}};
+  function day(y,m,d){return new Date(y,m-1,d)}
+  function dd(a,b){return Math.round((a-b)/864e5)}
+  function rel(d,k,off){var t=(L[d.getFullYear()]||{})[k];if(!t)return null;var p=t.split('-');return dd(d,day(d.getFullYear(),+p[0],+p[1]+(off||0)))}
+  function win(d,k,b,a,off){var r=rel(d,k,off);return r!==null&&r>=-b&&r<=a}
   function md(d){return (d.getMonth()+1)*100+d.getDate()}
-  function near(d,tab,before,after){var s=tab[d.getFullYear()];if(!s)return false;var p=s.split('-'),t=new Date(d.getFullYear(),+p[0]-1,+p[1]),diff=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t)/864e5);return diff>=-before&&diff<=after}
-  function pick(d){var m=md(d);
+  function kidsDay(y){var d=day(y,1,1);while(d.getDay()!==6)d.setDate(d.getDate()+1);d.setDate(d.getDate()+7);return d}
+  function pick(d){var m=md(d),y=d.getFullYear(),t=new Date(y,d.getMonth(),d.getDate());
+    if(m===1013)return '';                                  /* วันนวมินทรมหาราช: ไม่ใช้ธีม */
     if(m>=1231||m<=103)return 'newyear';
-    if(near(d,CNY,3,3))return 'cny';
+    var k=dd(t,kidsDay(y));if(k>=-2&&k<=0)return 'kids';
+    if(m>=114&&m<=116)return 'teacher';
+    if(win(t,'cn',3,3))return 'cny';
+    if(win(t,'mk',1,0))return 'buddha_mk';
     if(m>=210&&m<=214)return 'valentine';
     if(m>=410&&m<=416)return 'songkran';
+    if(m>=429&&m<=501)return 'labour';
+    if(win(t,'vs',1,0))return 'buddha_vs';
+    if(m>=601&&m<=603)return 'queen';
+    if(win(t,'as',1,1))return 'buddha_as';
+    if(m>=726&&m<=728)return 'king';
     if(m>=809&&m<=812)return 'mother';
-    if(near(d,LOY,3,1))return 'loy';
+    if(win(t,'ma',2,0))return 'moon';
+    if(win(t,'ma',0,9,15))return 'jay';
+    if(win(t,'as',1,0,89))return 'buddha_op';
+    if(m>=1021&&m<=1023)return 'chula';
+    if(win(t,'lk',3,1))return 'loy';
+    if(m>=1025&&m<=1031)return 'halloween';
     if(m>=1201&&m<=1205)return 'father';
     if(m>=1206&&m<=1230)return 'xmas';
     return ''}
@@ -812,25 +847,40 @@ connect();
   var f=q==='off'?'':(q||pick(new Date()));
   if(!f)return;
   var now=new Date(),ny=now.getMonth()===11?now.getFullYear()+1:now.getFullYear();
+  var BUD={p:['✦','·','✧'],c:'#ffe9a8',n:18,tw:1,corner:'🪷'};
+  function bud(tag){var o={};for(var x in BUD)o[x]=BUD[x];o.tag=tag;o.bg='buddha';return o}
   var T={
     xmas:{tag:'🎄 Merry Christmas · สุขสันต์วันคริสต์มาส',p:['❄','❄','•','❅'],c:'#ffffff',n:18,lights:1,acc:'<svg viewBox="0 0 48 48"><path d="M6 36 C10 18 22 6 36 8 C40 9 43 14 44 22 C38 16 32 16 28 20 C34 24 38 30 40 36Z" fill="#d42a2a"/><rect x="2" y="32" width="42" height="10" rx="5" fill="#fff"/><circle cx="44" cy="24" r="5" fill="#fff"/></svg>'},
     newyear:{tag:'🎉 สวัสดีปีใหม่ '+(ny+543),p:['▮','●','▲','✦'],c:'*',n:20,acc:'<svg viewBox="0 0 48 48"><path d="M10 42 L26 4 L40 40Z" fill="#ffcc33" stroke="#3b1a5e" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 26 L33 24 M14 34 L37 32" stroke="#e83e8c" stroke-width="3.5"/><circle cx="26" cy="5" r="5" fill="#e83e8c"/></svg>'},
-    cny:{tag:'🧧 ซินเจียยู่อี่ ซินนี้ฮวดไช้',p:['✦','•'],c:'#ffd24d',n:12,lan:1},
+    kids:{tag:'🎈 สุขสันต์วันเด็กแห่งชาติ',p:['🎈','🎈','●','★'],c:'*',n:14,up:1,acc:'<svg viewBox="0 0 48 48"><path d="M8 34 A16 16 0 0 1 40 34Z" fill="#ff5a5a" stroke="#3b1a5e" stroke-width="2.5"/><path d="M24 18 V34" stroke="#ffd84d" stroke-width="4"/><path d="M14 22 L24 34 M34 22 L24 34" stroke="#4dc3ff" stroke-width="4"/><rect x="2" y="32" width="44" height="7" rx="3.5" fill="#3b1a5e"/><circle cx="24" cy="15" r="3" fill="#ffd84d"/></svg>'},
+    teacher:{tag:'🌼 วันครู 16 มกราคม · ขอบคุณครูทุกท่าน',p:['✿','❀','•'],c:'#ffd27a',n:14},
+    cny:{tag:'🧧 ซินเจียยู่อี่ ซินนี้ฮวดไช้',p:['✦','•'],c:'#ffd24d',n:12,lan:'🏮'},
+    buddha_mk:bud('🪷 วันมาฆบูชา'),
+    buddha_vs:bud('🪷 วันวิสาขบูชา'),
+    buddha_as:bud('🕯️ วันอาสาฬหบูชา · วันเข้าพรรษา'),
+    buddha_op:bud('🪷 วันออกพรรษา'),
     valentine:{tag:'💕 Happy Valentine\'s Day',p:['❤','❤','♥'],c:'#ffb3d1',n:14,up:1,acc:'<svg viewBox="0 0 48 48"><path d="M24 42 C8 30 4 22 4 15 A10 10 0 0 1 24 11 A10 10 0 0 1 44 15 C44 22 40 30 24 42Z" fill="#ff4f8b" stroke="#fff" stroke-width="3"/></svg>'},
     songkran:{tag:'💦 สุขสันต์วันสงกรานต์ · ปีใหม่ไทย',p:['💧','💧','✿','•'],c:'#d8f6ff',n:18,acc:'<svg viewBox="0 0 48 48"><g fill="#ff6fa8" stroke="#fff" stroke-width="2"><circle cx="24" cy="12" r="9"/><circle cx="36" cy="22" r="9"/><circle cx="31" cy="36" r="9"/><circle cx="17" cy="36" r="9"/><circle cx="12" cy="22" r="9"/></g><circle cx="24" cy="25" r="6" fill="#ffd34d"/></svg>'},
+    labour:{tag:'👷 1 พฤษภาคม วันแรงงาน · ขอบคุณช่างทุกคน',p:['⚡','✦','•'],c:'#ffd84d',n:12,acc:'<svg viewBox="0 0 48 48"><path d="M6 34 A18 18 0 0 1 42 34Z" fill="#ffc400" stroke="#3b1a5e" stroke-width="2.5"/><rect x="21" y="14" width="6" height="20" rx="2" fill="#ffe066" stroke="#3b1a5e" stroke-width="2"/><rect x="2" y="32" width="44" height="8" rx="4" fill="#ffc400" stroke="#3b1a5e" stroke-width="2.5"/></svg>'},
+    queen:{tag:'💜 ทรงพระเจริญ · 3 มิถุนายน',p:['✦','·','✧'],c:'#e6d2ff',n:14,tw:1},
+    king:{tag:'💛 ทรงพระเจริญ · 28 กรกฎาคม',p:['✦','·','✧'],c:'#fff0a0',n:16,tw:1},
     mother:{tag:'💙 วันแม่แห่งชาติ · 12 สิงหาคม',p:['✿','❀','•'],c:'#ffffff',n:14},
-    father:{tag:'💛 วันพ่อแห่งชาติ · 5 ธันวาคม',p:['✦','•'],c:'#fff3b0',n:14,tw:1},
-    loy:{tag:'🪷 สุขสันต์วันลอยกระทง',p:['✦','·','✧'],c:'#fff6cc',n:22,tw:1,moon:1,corner:'🪷'}
+    moon:{tag:'🥮 เทศกาลไหว้พระจันทร์',p:['✦','·','✧'],c:'#fff3c4',n:16,tw:1,moon:1,lan:'🏮'},
+    jay:{tag:'🟨 เทศกาลกินเจ · ละเว้นเนื้อสัตว์ อิ่มบุญ',p:['齋','•','✦'],c:'#ff3b3b',n:12,bg:'jay'},
+    chula:{tag:'🌹 23 ตุลาคม วันปิยมหาราช',p:['✦','·','✧'],c:'#ffd0e0',n:12,tw:1},
+    loy:{tag:'🪷 สุขสันต์วันลอยกระทง',p:['✦','·','✧'],c:'#fff6cc',n:22,tw:1,moon:1,corner:'🪷'},
+    halloween:{tag:'🎃 Happy Halloween',p:['🦇','🦇','✦','•'],c:'#ffb347',n:12,up:1,corner:'🎃',acc:'<svg viewBox="0 0 48 48"><path d="M8 40 L24 2 L34 30Z" fill="#2b1840" stroke="#ff8c1a" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="22" cy="38" rx="21" ry="6" fill="#2b1840" stroke="#ff8c1a" stroke-width="2.5"/><rect x="12" y="30" width="20" height="5" fill="#ff8c1a"/></svg>'},
+    father:{tag:'💛 วันพ่อแห่งชาติ · 5 ธันวาคม',p:['✦','•'],c:'#fff3b0',n:14,tw:1}
   }[f];
   if(!T)return;
   var h=document.querySelector('header');if(!h)return;
-  h.setAttribute('data-fest',f);
+  h.setAttribute('data-fest',T.bg||f);
   var box=document.createElement('div');box.className='fest';box.setAttribute('aria-hidden','true');
   var html='',cols=['#ff5a5a','#ffd84d','#4dff88','#4dc3ff','#ff7ad9'],small=innerWidth<600,n=small?Math.ceil(T.n*.6):T.n;
   if(T.lights)html+='<div class="lights"></div>';
   if(T.moon)html+='<div class="moon"></div>';
   if(T.corner)html+='<div class="corner">'+T.corner+'</div>';
-  if(T.lan)html+='<div class="lan" style="right:6%">🏮</div><div class="lan" style="right:16%;animation-delay:-1.4s;top:-14px">🏮</div><div class="lan" style="left:2%;animation-delay:-.7s;top:-10px">🏮</div>';
+  if(T.lan)html+='<div class="lan" style="right:6%">'+T.lan+'</div><div class="lan" style="right:16%;animation-delay:-1.4s;top:-14px">'+T.lan+'</div><div class="lan" style="left:2%;animation-delay:-.7s;top:-10px">'+T.lan+'</div>';
   for(var i=0;i<n;i++){
     var ch=T.p[i%T.p.length],col=T.c==='*'?cols[i%cols.length]:T.c,
         st='--x:'+(Math.random()*100).toFixed(1)+'%;--s:'+(8+Math.random()*12).toFixed(0)+'px;--d:'+(T.tw?2+Math.random()*3:7+Math.random()*7).toFixed(1)+'s;--w:-'+(Math.random()*14).toFixed(1)+'s;color:'+col;
