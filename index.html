@@ -253,6 +253,36 @@ nav button[aria-selected=true]{background:#fff;color:#3b1a5e;box-shadow:0 4px 14
 .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.kpis div{padding:8px 10px;border-radius:12px}
 header{padding-bottom:14px}
 }
+/* ---- seasonal themes ---- */
+header>.wrap{position:relative;z-index:1}
+.fest{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.fest i{position:absolute;top:-30px;left:var(--x);font-style:normal;font-size:var(--s);line-height:1;opacity:.85;animation:fFall var(--d) linear var(--w) infinite;will-change:transform}
+.fest i.up{top:auto;bottom:-30px;animation-name:fRise}
+.fest i.tw{animation:fTwinkle var(--d) ease-in-out var(--w) infinite;top:var(--y)}
+@keyframes fFall{from{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,330px) rotate(180deg)}to{transform:translate(-6px,680px) rotate(360deg)}}
+@keyframes fRise{from{transform:translate(0,0) scale(.8);opacity:0}15%{opacity:.85}to{transform:translate(20px,-560px) scale(1.1);opacity:0}}
+@keyframes fTwinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes fSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes fBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.fest .lights{position:absolute;left:0;right:0;top:0;height:22px;background:radial-gradient(circle at 14px 12px,#ff4d4d 4px,transparent 5px) 0 0/112px 22px,radial-gradient(circle at 42px 14px,#ffd84d 4px,transparent 5px) 0 0/112px 22px,radial-gradient(circle at 70px 12px,#4dff88 4px,transparent 5px) 0 0/112px 22px,radial-gradient(circle at 98px 14px,#4dc3ff 4px,transparent 5px) 0 0/112px 22px;animation:fBlink 2.4s ease-in-out infinite;filter:drop-shadow(0 0 4px #fff8)}
+.fest .lights::before{content:"";position:absolute;inset:0;background:radial-gradient(60px 14px at 50% -4px,transparent 12px,#ffffff55 13px,transparent 14px) 0 0/56px 22px}
+.fest .moon{position:absolute;right:6%;top:18px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fffbe6,#ffe8a3);box-shadow:0 0 40px 12px #ffe8a355}
+.fest .lan{position:absolute;top:-4px;font-size:34px;transform-origin:50% 0;animation:fSway 3s ease-in-out infinite}
+.fest .corner{position:absolute;right:4%;bottom:6px;font-size:42px;opacity:.9}
+@media(max-width:600px){.fest .moon{width:46px;height:46px;top:12px}.fest .lan{font-size:24px}.fest .corner{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.fest i,.fest .lights,.fest .lan{animation:none}.fest i:not(.tw){display:none}}
+.brand{position:relative}
+.facc{position:absolute;left:-10px;top:-22px;width:46px;height:46px;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 3px #0005)}
+@media(max-width:600px){.facc{left:-8px;top:-17px;width:34px;height:34px}}
+.ftag{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 14px;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff38;font-size:14px;font-weight:600;color:#fff;backdrop-filter:blur(6px)}
+header[data-fest=xmas]{background:radial-gradient(800px 360px at 90% -10%,#2e8b57aa,transparent 60%),radial-gradient(600px 300px at -5% 110%,#c0392b55,transparent 60%),linear-gradient(160deg,#0f4d32,#4a1020 75%)}
+header[data-fest=newyear]{background:radial-gradient(800px 360px at 85% -10%,#d4af3766,transparent 60%),linear-gradient(160deg,#1b2a5e,#0b1033 75%)}
+header[data-fest=cny]{background:radial-gradient(800px 360px at 85% -10%,#ffcc3355,transparent 60%),linear-gradient(160deg,#b3121f,#5e0710 75%)}
+header[data-fest=valentine]{background:radial-gradient(800px 360px at 85% -10%,#ff7eb366,transparent 60%),linear-gradient(160deg,#a8326e,#4a1840 75%)}
+header[data-fest=songkran]{background:radial-gradient(800px 360px at 85% -10%,#7fe3ff77,transparent 60%),radial-gradient(500px 260px at 0% 110%,#ff8fc755,transparent 60%),linear-gradient(160deg,#0e7fa8,#123f73 75%)}
+header[data-fest=mother]{background:radial-gradient(800px 360px at 85% -10%,#8ec5ff77,transparent 60%),linear-gradient(160deg,#1f5fae,#163266 75%)}
+header[data-fest=father]{background:radial-gradient(800px 360px at 85% -10%,#ffe06677,transparent 60%),linear-gradient(160deg,#8a6a00,#3e2c00 75%)}
+header[data-fest=loy]{background:radial-gradient(700px 320px at 90% -10%,#ffe8a333,transparent 60%),linear-gradient(170deg,#0f1d4a,#060b24 80%)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -760,6 +790,57 @@ setKind(kind,true);resetForm();
 const h0=location.hash.slice(1);if(['find','add','report','io'].includes(h0)&&h0!=='io')tab(h0);
 connect();
 }
+</script>
+<script>
+/* seasonal themes by date (auto). Preview: ?fest=xmas|newyear|cny|valentine|songkran|mother|loy|father|off */
+(function(){
+  var CNY={2027:'02-06',2028:'01-26',2029:'02-13',2030:'02-03',2031:'01-23',2032:'02-11'};
+  var LOY={2026:'11-24',2027:'11-13',2028:'11-01',2029:'11-20',2030:'11-09',2031:'10-29',2032:'11-16'};
+  function md(d){return (d.getMonth()+1)*100+d.getDate()}
+  function near(d,tab,before,after){var s=tab[d.getFullYear()];if(!s)return false;var p=s.split('-'),t=new Date(d.getFullYear(),+p[0]-1,+p[1]),diff=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t)/864e5);return diff>=-before&&diff<=after}
+  function pick(d){var m=md(d);
+    if(m>=1231||m<=103)return 'newyear';
+    if(near(d,CNY,3,3))return 'cny';
+    if(m>=210&&m<=214)return 'valentine';
+    if(m>=410&&m<=416)return 'songkran';
+    if(m>=809&&m<=812)return 'mother';
+    if(near(d,LOY,3,1))return 'loy';
+    if(m>=1201&&m<=1205)return 'father';
+    if(m>=1206&&m<=1230)return 'xmas';
+    return ''}
+  var q=(location.search.match(/[?&]fest=(\w+)/)||[])[1];
+  var f=q==='off'?'':(q||pick(new Date()));
+  if(!f)return;
+  var now=new Date(),ny=now.getMonth()===11?now.getFullYear()+1:now.getFullYear();
+  var T={
+    xmas:{tag:'🎄 Merry Christmas · สุขสันต์วันคริสต์มาส',p:['❄','❄','•','❅'],c:'#ffffff',n:18,lights:1,acc:'<svg viewBox="0 0 48 48"><path d="M6 36 C10 18 22 6 36 8 C40 9 43 14 44 22 C38 16 32 16 28 20 C34 24 38 30 40 36Z" fill="#d42a2a"/><rect x="2" y="32" width="42" height="10" rx="5" fill="#fff"/><circle cx="44" cy="24" r="5" fill="#fff"/></svg>'},
+    newyear:{tag:'🎉 สวัสดีปีใหม่ '+(ny+543),p:['▮','●','▲','✦'],c:'*',n:20,acc:'<svg viewBox="0 0 48 48"><path d="M10 42 L26 4 L40 40Z" fill="#ffcc33" stroke="#3b1a5e" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 26 L33 24 M14 34 L37 32" stroke="#e83e8c" stroke-width="3.5"/><circle cx="26" cy="5" r="5" fill="#e83e8c"/></svg>'},
+    cny:{tag:'🧧 ซินเจียยู่อี่ ซินนี้ฮวดไช้',p:['✦','•'],c:'#ffd24d',n:12,lan:1},
+    valentine:{tag:'💕 Happy Valentine\'s Day',p:['❤','❤','♥'],c:'#ffb3d1',n:14,up:1,acc:'<svg viewBox="0 0 48 48"><path d="M24 42 C8 30 4 22 4 15 A10 10 0 0 1 24 11 A10 10 0 0 1 44 15 C44 22 40 30 24 42Z" fill="#ff4f8b" stroke="#fff" stroke-width="3"/></svg>'},
+    songkran:{tag:'💦 สุขสันต์วันสงกรานต์ · ปีใหม่ไทย',p:['💧','💧','✿','•'],c:'#d8f6ff',n:18,acc:'<svg viewBox="0 0 48 48"><g fill="#ff6fa8" stroke="#fff" stroke-width="2"><circle cx="24" cy="12" r="9"/><circle cx="36" cy="22" r="9"/><circle cx="31" cy="36" r="9"/><circle cx="17" cy="36" r="9"/><circle cx="12" cy="22" r="9"/></g><circle cx="24" cy="25" r="6" fill="#ffd34d"/></svg>'},
+    mother:{tag:'💙 วันแม่แห่งชาติ · 12 สิงหาคม',p:['✿','❀','•'],c:'#ffffff',n:14},
+    father:{tag:'💛 วันพ่อแห่งชาติ · 5 ธันวาคม',p:['✦','•'],c:'#fff3b0',n:14,tw:1},
+    loy:{tag:'🪷 สุขสันต์วันลอยกระทง',p:['✦','·','✧'],c:'#fff6cc',n:22,tw:1,moon:1,corner:'🪷'}
+  }[f];
+  if(!T)return;
+  var h=document.querySelector('header');if(!h)return;
+  h.setAttribute('data-fest',f);
+  var box=document.createElement('div');box.className='fest';box.setAttribute('aria-hidden','true');
+  var html='',cols=['#ff5a5a','#ffd84d','#4dff88','#4dc3ff','#ff7ad9'],small=innerWidth<600,n=small?Math.ceil(T.n*.6):T.n;
+  if(T.lights)html+='<div class="lights"></div>';
+  if(T.moon)html+='<div class="moon"></div>';
+  if(T.corner)html+='<div class="corner">'+T.corner+'</div>';
+  if(T.lan)html+='<div class="lan" style="right:6%">🏮</div><div class="lan" style="right:16%;animation-delay:-1.4s;top:-14px">🏮</div><div class="lan" style="left:2%;animation-delay:-.7s;top:-10px">🏮</div>';
+  for(var i=0;i<n;i++){
+    var ch=T.p[i%T.p.length],col=T.c==='*'?cols[i%cols.length]:T.c,
+        st='--x:'+(Math.random()*100).toFixed(1)+'%;--s:'+(8+Math.random()*12).toFixed(0)+'px;--d:'+(T.tw?2+Math.random()*3:7+Math.random()*7).toFixed(1)+'s;--w:-'+(Math.random()*14).toFixed(1)+'s;color:'+col;
+    if(T.tw)st+=';--y:'+(Math.random()*90).toFixed(0)+'%';
+    html+='<i class="'+(T.tw?'tw':T.up?'up':'')+'" style="'+st+'">'+ch+'</i>'}
+  box.innerHTML=html;h.insertBefore(box,h.firstChild);
+  var br=document.querySelector('.brand');
+  if(br&&T.acc){var a=document.createElement('span');a.className='facc';a.setAttribute('aria-hidden','true');a.innerHTML=T.acc;br.insertBefore(a,br.firstChild)}
+  if(br&&T.tag){var t=document.createElement('div');t.className='ftag';t.textContent=T.tag;br.parentNode.insertBefore(t,br.nextSibling)}
+})();
 </script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const chk=()=>r.update().catch(()=>{});setInterval(chk,5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}).catch(()=>{})}</script>
 </body>
