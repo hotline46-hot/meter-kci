@@ -368,6 +368,14 @@ header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;
 @media(prefers-reduced-motion:reduce){header .hbolt{animation:none}header .hspark{display:none}}
 @media(max-width:480px){header .hdeco{width:62%;top:-4px;opacity:.6}header .brand h1{font-size:25px}header .brand h1::after{width:48px;height:3px}}
 @media(max-width:480px){body .form label:has(#iJob),body .form label:has(#iCause),body .form label:has(#iDate){grid-column:auto!important;min-width:0}body .form #iJob,body .form #iCause{min-width:0;width:100%;text-overflow:ellipsis}}
+.svpop{--s1:#4a2275;--s2:#2c1247;--sa:#ffd35c;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#1a0a2e66;backdrop-filter:blur(3px);animation:svIn .2s ease}
+.svpop.out{opacity:0;transition:opacity .25s}
+.svc{position:relative;width:min(300px,84vw);padding:22px 20px 18px;border-radius:26px;text-align:center;color:#fff;background:linear-gradient(160deg,var(--s1),var(--s2));box-shadow:0 18px 50px #0007,inset 0 0 0 1px #ffffff2a;animation:svPop .45s cubic-bezier(.2,1.4,.4,1)}
+.svm{height:120px;display:grid;place-items:center;margin-top:-62px}.svm svg{width:130px;height:130px;overflow:visible;filter:drop-shadow(0 6px 10px #0006);animation:svJump 1s ease .25s 2}
+.svc b{display:block;font-size:24px;margin-top:6px;color:var(--sa)}.svc span{display:block;margin-top:4px;font-size:15px;opacity:.95}.svc small{display:block;margin-top:8px;font-size:12px;opacity:.8}
+.svc button{margin-top:14px;border:0;border-radius:14px;padding:10px 28px;font:inherit;font-weight:700;background:var(--sa);color:#2c1247;cursor:pointer}
+@keyframes svIn{from{opacity:0}}@keyframes svPop{from{transform:scale(.6);opacity:0}}@keyframes svJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-5deg)}70%{transform:translateY(0) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.svc,.svm svg,.svpop{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -624,7 +632,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
   const old=editId&&allRows.find(x=>x.id===editId);
   r.kind=old?.kind||kind;r.id=editId||newId();r.at=old?.at||Date.now();r.edited=editId?Date.now():undefined;if(!r.edited)delete r.edited;
   $('#save').disabled=true;
-  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));if(wasEdit)tab('find');else $('#iCa').focus();exportCard(r)}
+  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));savedPop(wasEdit,r);if(wasEdit)tab('find');else $('#iCa').focus();exportCard(r)}
   catch(err){$('#formMsg').textContent='บันทึกไม่สำเร็จ ('+(err.code||err.message)+')'}
   $('#save').disabled=false});
 
@@ -683,6 +691,20 @@ async function exportXlsx(list,name,sum,msgSel){
 }
 $('#expAll').onclick=()=>exportXlsx(sorted(),'งาน'+KN[kind]+'_ทั้งหมด.xlsx',null,'#expMsg');
 
+/* ---------- saved popup with mascot ---------- */
+function savedPop(edit,r){
+  document.querySelector('.svpop')?.remove();
+  const hd=document.querySelector('header'),cs=getComputedStyle(hd),fest=hd.dataset.fest;
+  const src=document.querySelector(document.body.classList.contains('ki')?'.brand .logo.li':'.brand .logo.lr');
+  const w=document.createElement('div');w.className='svpop';w.setAttribute('role','status');
+  if(fest){w.style.setProperty('--s1',cs.getPropertyValue('--nv1'));w.style.setProperty('--s2',cs.getPropertyValue('--nv2'));w.style.setProperty('--sa',cs.getPropertyValue('--nva'))}
+  const tag=document.querySelector('.ftag')?.textContent||'';
+  w.innerHTML=`<div class="svc"><div class="svm"></div><b>${edit?'แก้ไขเรียบร้อย!':'บันทึกแล้ว!'}</b><span>${esc(r.peaNew||r.peaOld?'PEA '+(r.peaNew||r.peaOld):'CA '+(r.ca||''))}</span>${tag?`<small>${esc(tag)}</small>`:''}<button type="button">ตกลง</button></div>`;
+  if(src){const m=src.cloneNode(true);m.removeAttribute('class');m.setAttribute('class','logo');w.querySelector('.svm').appendChild(m)}
+  document.body.appendChild(w);
+  const close=()=>{w.classList.add('out');setTimeout(()=>w.remove(),250)};
+  w.addEventListener('click',close);setTimeout(close,2600);
+}
 /* ---------- job card image ---------- */
 function cardHtml(r){
   const I=(r.kind||'replace')==='install',UP=I&&TWO(r.job),TJ=r.job===TEMPJ;
