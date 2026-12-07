@@ -339,7 +339,7 @@ header{padding-bottom:14px}
       <div class="geor"><input id="iGeo" class="mono" placeholder="เช่น 13.756331, 100.501765" inputmode="decimal"><button type="button" class="btn" id="gpsBtn">📍 ใช้ตำแหน่งตอนนี้</button></div>
       <label class="nogeo"><input type="checkbox" id="iNoGeo"> ไม่ลงพิกัด (บันทึกนอกสถานที่ ไม่ได้อยู่หน้างาน)</label>
       <small class="hint" id="geoHint" style="margin:0">กด "ใช้ตำแหน่งตอนนี้" เมื่ออยู่หน้างาน หรือวางพิกัดที่คัดลอกจาก Google Maps</small></div>
-    <label class="full"><span>ผู้ปฏิบัติงาน / ทีม <span class="req">*</span></span><input id="iBy" required></label>
+    <label class="full"><span>ผู้ปฏิบัติงาน / ทีม <span class="req">*</span></span><select id="iBy" required><option value="">— เลือกผู้ปฏิบัติงาน —</option><option>ช่างปฏิบัติงาน (ช่างบรีส)</option><option>ช่างปฏิบัติงาน (ช่างคิว)</option><option>ช่างปฏิบัติงาน (ช่างเฟิส)</option><option>พนักงานช่าง นายโยธิน จำปา</option><option>พนักงานช่าง นายนิรัติศัย รัตนวงศ์</option></select></label>
     
     
     <label class="full">หมายเหตุ<span class="o"> (ถ้าเลือกสาเหตุ "อื่นๆ" ระบุรายละเอียดที่นี่)</span><textarea id="iNote" rows="2"></textarea></label>
@@ -477,11 +477,11 @@ $('#tbl').addEventListener('click',async e=>{const b=e.target.closest('button');
 const F={fname:'#iFn',village:'#iVil',tambon:'#iTb',geo:'#iGeo',job:'#iJob',pos:'#iPos',line:'#iLine',ca:'#iCa',date:'#iDate',peaOld:'#iOld',typeOld:'#iTOld',phaseOld:'#iPOld',unitOld:'#iUOld',peaNew:'#iNew',typeNew:'#iTNew',phaseNew:'#iPNew',unitNew:'#iUNew',cause:'#iCause',by:'#iBy',note:'#iNote'};
 /* ---------- form ---------- */
 function setNoGeo(on){$('#iNoGeo').checked=on;$('.geo').classList.toggle('off',on);$('#iGeo').disabled=on;$('#gpsBtn').disabled=on;if(on)$('#iGeo').value='';$('#geoHint').textContent=on?'รายการนี้จะไม่บันทึกพิกัด':'กด "ใช้ตำแหน่งตอนนี้" เมื่ออยู่หน้างาน หรือวางพิกัดที่คัดลอกจาก Google Maps'}
-function resetForm(keepDate){setNoGeo(false);const d=$('#iDate').value;for(const k in F)$(F[k]).value='';if(typeof updLabels==='function')updLabels();$('#iDate').value=keepDate&&d?d:today();editId=null;$('#formTitle').textContent=kind==='install'?'บันทึกงานติดตั้งมิเตอร์':'บันทึกการสับเปลี่ยนมิเตอร์';$('#save').textContent='บันทึก';$('#cancelEdit').hidden=true;$('#dup').hidden=true}
+function resetForm(keepDate){setNoGeo(false);const d=$('#iDate').value;for(const k in F)$(F[k]).value='';if(typeof updLabels==='function')updLabels();$('#iDate').value=keepDate&&d?d:today();try{const lb=localStorage.getItem('meter-by');if(lb&&[...$('#iBy').options].some(o=>o.value===lb))$('#iBy').value=lb}catch{}editId=null;$('#formTitle').textContent=kind==='install'?'บันทึกงานติดตั้งมิเตอร์':'บันทึกการสับเปลี่ยนมิเตอร์';$('#save').textContent='บันทึก';$('#cancelEdit').hidden=true;$('#dup').hidden=true}
 function checkDup(){const o=norm(kind==='install'?$('#iNew').value:$('#iOld').value),c=norm($('#iCa').value);const hits=rows.filter(r=>r.id!==editId&&((o&&norm(kind==='install'?r.peaNew:r.peaOld)===o)||(c&&norm(r.ca)===c)));
   const d=$('#dup');d.hidden=!hits.length;if(hits.length)d.textContent='มีประวัติเดิมของ CA/PEA NO. นี้แล้ว '+hits.length+' รายการ (ล่าสุด '+thDate(hits.map(h=>h.date).sort().pop())+') ตรวจสอบก่อนบันทึกซ้ำ'}
 $('#iOld').addEventListener('blur',checkDup);$('#iNew').addEventListener('blur',checkDup);$('#iCa').addEventListener('blur',checkDup);
-function startEdit(id){const r=allRows.find(x=>x.id===id);if(!r)return;if((r.kind||'replace')!==kind)setKind(r.kind||'replace');for(const[k,sl]of[['tambon','#iTb'],['job','#iJob'],['cause','#iCause'],['typeOld','#iTOld'],['typeNew','#iTNew']]){const cs=$(sl);if(r[k]&&![...cs.options].some(o=>o.value===r[k])){const o=document.createElement('option');o.textContent=r[k];cs.appendChild(o)}}for(const k in F)$(F[k]).value=r[k]||'';$('#iGeo').value=r.lat!=null&&r.lat!==''?r.lat+', '+r.lng:'';updLabels();editId=id;$('#formTitle').textContent='แก้ไขรายการ '+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));$('#save').textContent='บันทึกการแก้ไข';$('#cancelEdit').hidden=false;$('#formMsg').textContent='';tab('add');$('#iCa').focus()}
+function startEdit(id){const r=allRows.find(x=>x.id===id);if(!r)return;if((r.kind||'replace')!==kind)setKind(r.kind||'replace');for(const[k,sl]of[['tambon','#iTb'],['job','#iJob'],['cause','#iCause'],['typeOld','#iTOld'],['typeNew','#iTNew'],['by','#iBy']]){const cs=$(sl);if(r[k]&&![...cs.options].some(o=>o.value===r[k])){const o=document.createElement('option');o.textContent=r[k];cs.appendChild(o)}}for(const k in F)$(F[k]).value=r[k]||'';$('#iGeo').value=r.lat!=null&&r.lat!==''?r.lat+', '+r.lng:'';updLabels();editId=id;$('#formTitle').textContent='แก้ไขรายการ '+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));$('#save').textContent='บันทึกการแก้ไข';$('#cancelEdit').hidden=false;$('#formMsg').textContent='';tab('add');$('#iCa').focus()}
 $('#cancelEdit').onclick=()=>{resetForm();tab('find')};
 $('#form').addEventListener('submit',async e=>{e.preventDefault();
   const r={};for(const k in F)r[k]=$(F[k]).value.trim();
@@ -492,6 +492,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
   if(kind==='install'){r.pos=(r.pos||'').toUpperCase();if(!UP){r.peaOld='';r.typeOld='';r.phaseOld='';r.unitOld=''}r.cause=''}else{r.job='';r.pos='';r.line=''}r.amphoe='คำชะอี';r.province='มุกดาหาร';
   {const g=r.geo;delete r.geo;if(g){const m=g.match(/(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)/);if(!m||Math.abs(+m[1])>90||Math.abs(+m[2])>180){$('#formMsg').textContent='พิกัดไม่ถูกต้อง ใส่เป็น lat, long เช่น 13.756331, 100.501765';return}r.lat=+m[1];r.lng=+m[2]}else{r.lat='';r.lng=''}}
   if(!await gate('save'))return;
+  try{localStorage.setItem('meter-by',r.by)}catch{}
   const old=editId&&allRows.find(x=>x.id===editId);
   r.kind=old?.kind||kind;r.id=editId||newId();r.at=old?.at||Date.now();r.edited=editId?Date.now():undefined;if(!r.edited)delete r.edited;
   $('#save').disabled=true;
