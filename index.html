@@ -321,7 +321,7 @@ header{padding-bottom:14px}
   <h2 id="formTitle">บันทึกการสับเปลี่ยนมิเตอร์</h2>
   <form id="form" class="form" autocomplete="off">
     <label class="i"><span>ประเภทงาน <span class="req">*</span></span><select id="iJob"><option value="">— เลือกประเภทงาน —</option><option>งานติดตั้งใหม่</option><option>งานเพิ่มขนาด</option><option>งานย้ายจุดติดตั้ง</option><option>งานไฟฟ้าชั่วคราว</option><option>งานยกเลิกไฟชั่วคราวเป็นมิเตอร์ถาวร</option><option>งานเลิกใช้ไฟ</option></select></label>
-    <label class="i"><span>จุดติดตั้ง</span><input id="iPos" class="mono" list="posList" placeholder="เช่น 1S01" autocapitalize="characters" style="text-transform:uppercase"><datalist id="posList"><option value="1S01"><option value="1S02"><option value="1S03"><option value="1S04"><option value="2S01"><option value="2S02"><option value="2S03"><option value="2S04"></datalist><small class="hint" style="margin:0">พิมพ์เองได้ เช่น 1S01 = ซ้าย เครื่องที่ 1</small></label><label><span>หมายเลข CA</span><input id="iCa" class="mono" inputmode="numeric"></label>
+    <label class="i"><span>จุดติดตั้ง</span><input type="hidden" id="iPos"><span class="tp"><select id="iPosA" aria-label="จุดติดตั้ง ด้าน"><option value="">— ด้าน —</option><option>1S</option><option>2S</option><option>3S</option><option>4S</option></select><select id="iPosB" aria-label="จุดติดตั้ง เครื่องที่"><option value="">— เครื่องที่ —</option><option>01</option><option>02</option><option>03</option><option>04</option></select></span><small class="hint" style="margin:0" id="posHint">บันทึกเป็นคำเดียว เช่น 1S01</small></label><label><span>หมายเลข CA</span><input id="iCa" class="mono" inputmode="numeric"></label>
     <label><span><span class="kd">วันที่สับเปลี่ยน</span> <span class="req">*</span></span><input id="iDate" type="date" required></label>
     <label class="o"><span>สาเหตุที่ชำรุด</span><select id="iCause"><option value="">— เลือกสาเหตุ —</option><option>ขดลวดทองแดงไหม้ เนื่องจากใช้ไฟเกินพิกัด</option><option>ฝาครอบแตก</option><option>หมุนถอยหลัง</option><option>ตราตะกั่วของมิเตอร์ชำรุด</option><option>ตามวาระ</option><option>ไม่หมุน</option><option>หมุนติดขัด</option><option>ช็อตไหม้</option><option>อื่นๆ</option></select></label>
     <label class="o up"><span><span class="ko">PEA NO. มิเตอร์เก่า (ชำรุด)</span> <span class="req">*</span></span><input id="iOld" class="mono" required></label>
@@ -714,6 +714,7 @@ $('#iNoGeo').addEventListener('change',e=>setNoGeo(e.target.checked));
 $('#gpsBtn').onclick=()=>{const h=$('#geoHint');if(!navigator.geolocation){h.textContent='อุปกรณ์นี้หาตำแหน่งไม่ได้';return}h.textContent='กำลังหาตำแหน่ง…';
   navigator.geolocation.getCurrentPosition(p=>{$('#iGeo').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);h.textContent='ได้ตำแหน่งแล้ว (คลาดเคลื่อนประมาณ '+Math.round(p.coords.accuracy)+' ม.)'},
   e=>{h.textContent=e.code===1?'ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งให้เบราว์เซอร์ก่อน':'หาตำแหน่งไม่ได้ ลองใหม่ หรือวางพิกัดเอง'},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+['#iPosA','#iPosB'].forEach(q=>$(q).addEventListener('change',()=>{$('#iPos').value=$('#iPosA').value+$('#iPosB').value;posHint()}));
 var ECAUSE=['จอไม่แสดงค่า','Bluetooth ไม่ได้'],ETYPE=['TOU5(45)','TOU5(100)','5(100)','5(6)'];
 function updCauses(){const cs=$('#iCause'),on=ETYPE.includes($('#iTOld').value),v=cs.value;
   if(!ECAUSE)return;cs.querySelectorAll('option').forEach(o=>{if(o.classList.contains('ce')||ECAUSE.includes(o.value))o.remove()});
@@ -721,7 +722,11 @@ function updCauses(){const cs=$('#iCause'),on=ETYPE.includes($('#iTOld').value),
   cs.value=v;
   let h=$('#ceHint');if(!h){h=document.createElement('small');h.id='ceHint';h.className='hint';h.style.margin='0';cs.after(h)}h.textContent=on?'มิเตอร์ '+$('#iTOld').value+' เลือกสาเหตุ "จอไม่แสดงค่า" หรือ "Bluetooth ไม่ได้" ได้':'';}
 $('#iTOld').addEventListener('change',updCauses);
-function updLabels(){updCauses();
+function posSync(){const v=($('#iPos').value||'').toUpperCase(),m=v.match(/^(\dS)(\d\d)$/);const a=$('#iPosA'),b=$('#iPosB');
+  const set=(el,x)=>{if(x&&![...el.options].some(o=>o.value===x)){const o=document.createElement('option');o.textContent=x;el.appendChild(o)}el.value=x||''};
+  if(m){set(a,m[1]);set(b,m[2])}else{set(a,v);set(b,'')}posHint()}
+function posHint(){const v=$('#iPos').value;$('#posHint').textContent=v?'จะบันทึกเป็น '+v:'บันทึกเป็นคำเดียว เช่น 1S01'}
+function updLabels(){updCauses();posSync();
   const I=kind==='install',J=$('#iJob').value,U=I&&TWO(J),TJ=J===TEMPJ;document.body.classList.toggle('kup',U);
   const O=TJ?'มิเตอร์ชั่วคราว':'มิเตอร์ลูกเดิม',N=TJ?'มิเตอร์ใหม่ (ถาวร)':'มิเตอร์ลูกใหม่';
   $('.kd').textContent=I?'วันที่ปฏิบัติงาน':'วันที่สับเปลี่ยน';
