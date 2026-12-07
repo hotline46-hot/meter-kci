@@ -675,7 +675,6 @@ function cardHtml(r){
   <div class="ft">ออกรูปเมื่อ ${now.getDate()} ${THs[now.getMonth()]} ${now.getFullYear()+543} ${pad(now.getHours())}:${pad(now.getMinutes())} น.</div></div>`;
 }
 async function exportCard(r){
-  if(!CODE.save&&!await gate('save'))return;
   if(!window.html2canvas){toast('ตัวสร้างรูปยังโหลดไม่เสร็จ ลองกดปุ่ม "รูป" ในแท็บค้นหาอีกครั้ง');return}
   const dl=DL;
   if(!dl){toast('หน้านี้ดาวน์โหลดรูปไม่ได้ในมุมมองนี้');return}
