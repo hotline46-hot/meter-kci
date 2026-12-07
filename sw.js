@@ -1,5 +1,5 @@
 // Network-first cache so the app shell opens even with a weak signal. Data always comes from Google Sheet.
-const C = 'meter-v1';
+const C = 'meter-v2';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
