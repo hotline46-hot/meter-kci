@@ -646,8 +646,8 @@ function formHtml(r){
   const [y,m,dd]=(r.date||'').split('-');const day=dd?String(+dd):'',mon=m?TH[+m-1]:'',be=y?String(+y+543):'';
   const nm=(r.fname||'').trim().replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/,'');const sp=nm.indexOf(' ');const first=sp>0?nm.slice(0,sp):nm,last=sp>0?nm.slice(sp+1).trim():'';
   const vil=r.village||'';const moo=(vil.match(/(?:ม\.|หมู่(?:ที่)?)\s*(\d+)/)||[])[1]||'';const hn=(vil.match(/^\s*(\d+(?:\/\d+)?)(?!\d)/)||[])[1]||'';
-  const cz=(r.cause||'').replace(/\s/g,'');const tick=t=>t&&cz===t.replace(/\s/g,'')?'✓':'&nbsp;';
-  const other=cz==='อื่นๆ'&&r.note?' '+r.note:'';
+  const cz=(r.cause||'').replace(/\s/g,'');const tick=t=>t&&(cz===t.replace(/\s/g,'')||(t==='อื่นๆ'&&cz&&!FC.flat().filter(Boolean).some(x=>x.replace(/\s/g,'')===cz)))?'✓':'&nbsp;';
+  const known=FC.flat().filter(Boolean).map(t=>t.replace(/\s/g,''));const isOther=cz&&!known.includes(cz);const other=isOther?' '+r.cause+(r.note?' '+r.note:''):cz==='อื่นๆ'&&r.note?' '+r.note:'';
   const ck=FC.map(([a,b],i)=>`<div><span>(<b>${tick(a)}</b>) ${a}</span></div><div>${i===0?`PEA(ใหม่) ${d(r.peaNew,190)}`:`<span>(<b>${tick(b)}</b>) ${b}${b==='อื่นๆ'?' '+d(other.trim(),150,'left'):''}</span>${i===1?` &nbsp; หน่วย ${d(r.unitNew,110)}`:''}`}</div>`).join('');
   return `<div class="fp"><img class="lg" src="${LOGO}" alt=""><h1 style="text-decoration:none">การไฟฟ้าส่วนภูมิภาค สาขาอำเภอคำชะอี</h1>
   <p class="in">ตามที่เจ้าหน้าที่ การไฟฟ้าฯได้ตรวจสอบมิเตอร์เมื่อวันที่${d(day,60)}เดือน${d(mon,110)}พ.ศ.${d(be,70)}</p>
@@ -699,7 +699,14 @@ $('#fmGo').onclick=async()=>{
 $('#pwF').addEventListener('submit',async e=>{e.preventDefault();const code=$('#pwI').value.trim();$('#pwM').textContent='กำลังตรวจรหัส…';let res;try{res=await api({action:'check',kind:pwKind,code})}catch(err){$('#pwM').textContent='ตรวจรหัสไม่ได้ (ไม่มีอินเทอร์เน็ต?)';return}if(res.ok){CODE[pwKind]=code;$('#pw').close();pwRes?.(true);pwRes=null}else{$('#pwM').textContent=res.error==='locked'?'ใส่รหัสผิดหลายครั้ง ระบบล็อก 10 นาที':'รหัสไม่ถูกต้อง';$('#pwI').select()}});
 $('#pwNo').onclick=()=>{$('#pw').close();pwRes?.(false);pwRes=null};
 $('#pw').addEventListener('cancel',()=>{pwRes?.(false);pwRes=null});
-function updLabels(){
+var ECAUSE=['จอไม่แสดงค่า','Bluetooth ไม่ได้'],ETYPE=['TOU5(45)','TOU5(100)','5(100)'];
+function updCauses(){const cs=$('#iCause'),on=ETYPE.includes($('#iTOld').value),v=cs.value;
+  if(!ECAUSE)return;cs.querySelectorAll('option').forEach(o=>{if(o.classList.contains('ce')||ECAUSE.includes(o.value))o.remove()});
+  if(on||ECAUSE.includes(v)){const ref=[...cs.options].find(o=>o.value==='อื่นๆ');for(const c of ECAUSE){const o=document.createElement('option');o.className='ce';o.textContent=c+(on?'':' (เฉพาะมิเตอร์ TOU/5(100))');o.value=c;cs.insertBefore(o,ref||null)}}
+  cs.value=v;
+  let h=$('#ceHint');if(!h){h=document.createElement('small');h.id='ceHint';h.className='hint';h.style.margin='0';cs.after(h)}h.textContent=on?'มิเตอร์ '+$('#iTOld').value+' เลือกสาเหตุ "จอไม่แสดงค่า" หรือ "Bluetooth ไม่ได้" ได้':'';}
+$('#iTOld').addEventListener('change',updCauses);
+function updLabels(){updCauses();
   const I=kind==='install',U=I&&$('#iJob').value==='งานเพิ่มขนาด';document.body.classList.toggle('kup',U);
   $('.kd').textContent=I?'วันที่ปฏิบัติงาน':'วันที่สับเปลี่ยน';
   $('.ko').textContent=U?'PEA NO. มิเตอร์ลูกเดิม':'PEA NO. มิเตอร์เก่า (ชำรุด)';$('.kto').textContent=U?'ขนาดมิเตอร์ลูกเดิม':'ประเภทมิเตอร์เก่า';$('.kuo').textContent=U?'หน่วยมิเตอร์ลูกเดิม':'หน่วยมิเตอร์เก่า';
