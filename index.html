@@ -118,6 +118,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .fp .u{text-decoration:underline}.fp .sg{display:grid;grid-template-columns:1fr 1fr;padding-left:58px}.fp .sg div{text-align:left}
 .fp .ap{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;margin-top:4px}
 #fmCard .row{margin-top:8px}
+.form .geo{display:flex;flex-direction:column;gap:6px;font-size:14px}.form .geo>label>span{font-weight:600}
+.geor{display:flex;gap:8px;flex-wrap:wrap}.geor input{flex:1 1 220px}.geor .btn{flex:0 0 auto}
+.form label.nogeo{flex-direction:row;align-items:center;gap:8px;font-weight:500;cursor:pointer}.nogeo input{width:20px;height:20px;min-height:0;accent-color:#7b3fc4}
+.geo.off .geor{opacity:.45}
 .tp{display:flex;gap:8px}.tp select{flex:1 1 auto}.tp select.ph{flex:0 0 7.4em}
 .pg{width:794px;height:1123px;background:#fff;color:#111;padding:56px 60px 48px;font:13px/1.5 "IBM Plex Sans Thai",sans-serif;position:relative;display:flex;flex-direction:column}
 .pg h1{font-size:22px;margin:0;color:#3b1a5e;line-height:1.3}.pg h3{font-size:15px;margin:18px 0 6px;color:#3b1a5e}
@@ -138,7 +142,7 @@ body.ki .form label:has(#iOld){order:3}body.ki .form label:has(#iTOld){order:4}b
 body.ki .form label:has(#iNew){order:6}body.ki .form label:has(#iTNew){order:7}body.ki .form label:has(#iUNew){order:8}
 body.ki .form label:has(#iCa){order:9}body.ki .form label:has(#iFn){order:10}body.ki .form label:has(#iVil){order:11}
 body.ki .form label:has(#iTb){order:12}body.ki .form label.am{order:13}body.ki .form label.pv{order:14}
-body.ki .form label:has(#iGeo){order:15}body.ki .form label:has(#iBy){order:16}body.ki .form label:has(#iNote){order:17}
+body.ki .form .geo{order:15}body.ki .form label:has(#iBy){order:16}body.ki .form label:has(#iNote){order:17}
 @media(max-width:700px){body.ki .form label:has(#iJob){grid-column:1/-1}}
 body:not(.ki) .form>*{order:30}
 body:not(.ki) .form label:has(#iDate){order:1}body:not(.ki) .form label:has(#iCause){order:2;grid-column:span 2}
@@ -146,7 +150,7 @@ body:not(.ki) .form label:has(#iOld){order:3}body:not(.ki) .form label:has(#iTOl
 body:not(.ki) .form label:has(#iNew){order:6}body:not(.ki) .form label:has(#iTNew){order:7}body:not(.ki) .form label:has(#iUNew){order:8}
 body:not(.ki) .form label:has(#iCa){order:9}body:not(.ki) .form label:has(#iFn){order:10}body:not(.ki) .form label:has(#iVil){order:11}
 body:not(.ki) .form label:has(#iTb){order:12}body:not(.ki) .form label.am{order:13}body:not(.ki) .form label.pv{order:14}
-body:not(.ki) .form label:has(#iGeo){order:15}body:not(.ki) .form label:has(#iBy){order:16}body:not(.ki) .form label:has(#iNote){order:17}
+body:not(.ki) .form .geo{order:15}body:not(.ki) .form label:has(#iBy){order:16}body:not(.ki) .form label:has(#iNote){order:17}
 @media(max-width:700px){body:not(.ki) .form label:has(#iCause){grid-column:auto}}
 .jc{width:820px;background:#fff;color:#16121f;font:18px/1.5 "IBM Plex Sans Thai",sans-serif}
 .jc .hd{background:#3b1a5e;color:#fff;padding:26px 34px}.jc .hd.n{background:#a35f00}.jc .hd small{display:block;font-size:16px;opacity:.85}.jc .hd b{font-size:30px;line-height:1.25;display:block}
@@ -331,7 +335,10 @@ header{padding-bottom:14px}
     <label><span>ตำบล</span><select id="iTb"><option value="">— เลือกตำบล —</option><option>น้ำเที่ยง</option><option>บ้านซ่ง</option><option>หนองเอี่ยน</option><option>โพนงาม</option><option>บ้านเหล่า</option><option>บ้านค้อ</option><option>เหล่าสร้างถ่อ</option><option>คำบก</option><option>คำชะอี</option></select></label>
     <label class="am"><span>อำเภอ</span><input value="คำชะอี" readonly tabindex="-1" style="background:var(--soft)"></label>
     <label class="pv"><span>จังหวัด</span><input value="มุกดาหาร" readonly tabindex="-1" style="background:var(--soft)"></label>
-    <label class="full"><span>พิกัด Lat, Long</span><input id="iGeo" class="mono" placeholder="เช่น 13.756331, 100.501765" inputmode="decimal"><small class="hint" style="margin:0">วางพิกัดที่คัดลอกจาก Google Maps ได้เลย (กดค้างที่จุดบนแผนที่แล้วแตะตัวเลขพิกัด)</small></label>
+    <div class="full geo"><label for="iGeo"><span>พิกัด Lat, Long</span></label>
+      <div class="geor"><input id="iGeo" class="mono" placeholder="เช่น 13.756331, 100.501765" inputmode="decimal"><button type="button" class="btn" id="gpsBtn">📍 ใช้ตำแหน่งตอนนี้</button></div>
+      <label class="nogeo"><input type="checkbox" id="iNoGeo"> ไม่ลงพิกัด (บันทึกนอกสถานที่ ไม่ได้อยู่หน้างาน)</label>
+      <small class="hint" id="geoHint" style="margin:0">กด "ใช้ตำแหน่งตอนนี้" เมื่ออยู่หน้างาน หรือวางพิกัดที่คัดลอกจาก Google Maps</small></div>
     <label class="full"><span>ผู้ปฏิบัติงาน / ทีม <span class="req">*</span></span><input id="iBy" required></label>
     
     
@@ -468,7 +475,8 @@ $('#tbl').addEventListener('click',async e=>{const b=e.target.closest('button');
 
 const F={fname:'#iFn',village:'#iVil',tambon:'#iTb',geo:'#iGeo',job:'#iJob',ca:'#iCa',date:'#iDate',peaOld:'#iOld',typeOld:'#iTOld',phaseOld:'#iPOld',unitOld:'#iUOld',peaNew:'#iNew',typeNew:'#iTNew',phaseNew:'#iPNew',unitNew:'#iUNew',cause:'#iCause',by:'#iBy',note:'#iNote'};
 /* ---------- form ---------- */
-function resetForm(keepDate){const d=$('#iDate').value;for(const k in F)$(F[k]).value='';if(typeof updLabels==='function')updLabels();$('#iDate').value=keepDate&&d?d:today();editId=null;$('#formTitle').textContent=kind==='install'?'บันทึกงานติดตั้งมิเตอร์':'บันทึกการสับเปลี่ยนมิเตอร์';$('#save').textContent='บันทึก';$('#cancelEdit').hidden=true;$('#dup').hidden=true}
+function setNoGeo(on){$('#iNoGeo').checked=on;$('.geo').classList.toggle('off',on);$('#iGeo').disabled=on;$('#gpsBtn').disabled=on;if(on)$('#iGeo').value='';$('#geoHint').textContent=on?'รายการนี้จะไม่บันทึกพิกัด':'กด "ใช้ตำแหน่งตอนนี้" เมื่ออยู่หน้างาน หรือวางพิกัดที่คัดลอกจาก Google Maps'}
+function resetForm(keepDate){setNoGeo(false);const d=$('#iDate').value;for(const k in F)$(F[k]).value='';if(typeof updLabels==='function')updLabels();$('#iDate').value=keepDate&&d?d:today();editId=null;$('#formTitle').textContent=kind==='install'?'บันทึกงานติดตั้งมิเตอร์':'บันทึกการสับเปลี่ยนมิเตอร์';$('#save').textContent='บันทึก';$('#cancelEdit').hidden=true;$('#dup').hidden=true}
 function checkDup(){const o=norm(kind==='install'?$('#iNew').value:$('#iOld').value),c=norm($('#iCa').value);const hits=rows.filter(r=>r.id!==editId&&((o&&norm(kind==='install'?r.peaNew:r.peaOld)===o)||(c&&norm(r.ca)===c)));
   const d=$('#dup');d.hidden=!hits.length;if(hits.length)d.textContent='มีประวัติเดิมของ CA/PEA NO. นี้แล้ว '+hits.length+' รายการ (ล่าสุด '+thDate(hits.map(h=>h.date).sort().pop())+') ตรวจสอบก่อนบันทึกซ้ำ'}
 $('#iOld').addEventListener('blur',checkDup);$('#iNew').addEventListener('blur',checkDup);$('#iCa').addEventListener('blur',checkDup);
@@ -701,6 +709,10 @@ $('#fmGo').onclick=async()=>{
 $('#pwF').addEventListener('submit',async e=>{e.preventDefault();const code=$('#pwI').value.trim();$('#pwM').textContent='กำลังตรวจรหัส…';let res;try{res=await api({action:'check',kind:pwKind,code})}catch(err){$('#pwM').textContent='ตรวจรหัสไม่ได้ (ไม่มีอินเทอร์เน็ต?)';return}if(res.ok){CODE[pwKind]=code;$('#pw').close();pwRes?.(true);pwRes=null}else{$('#pwM').textContent=res.error==='locked'?'ใส่รหัสผิดหลายครั้ง ระบบล็อก 10 นาที':'รหัสไม่ถูกต้อง';$('#pwI').select()}});
 $('#pwNo').onclick=()=>{$('#pw').close();pwRes?.(false);pwRes=null};
 $('#pw').addEventListener('cancel',()=>{pwRes?.(false);pwRes=null});
+$('#iNoGeo').addEventListener('change',e=>setNoGeo(e.target.checked));
+$('#gpsBtn').onclick=()=>{const h=$('#geoHint');if(!navigator.geolocation){h.textContent='อุปกรณ์นี้หาตำแหน่งไม่ได้';return}h.textContent='กำลังหาตำแหน่ง…';
+  navigator.geolocation.getCurrentPosition(p=>{$('#iGeo').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);h.textContent='ได้ตำแหน่งแล้ว (คลาดเคลื่อนประมาณ '+Math.round(p.coords.accuracy)+' ม.)'},
+  e=>{h.textContent=e.code===1?'ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งให้เบราว์เซอร์ก่อน':'หาตำแหน่งไม่ได้ ลองใหม่ หรือวางพิกัดเอง'},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
 var ECAUSE=['จอไม่แสดงค่า','Bluetooth ไม่ได้'],ETYPE=['TOU5(45)','TOU5(100)','5(100)','5(6)'];
 function updCauses(){const cs=$('#iCause'),on=ETYPE.includes($('#iTOld').value),v=cs.value;
   if(!ECAUSE)return;cs.querySelectorAll('option').forEach(o=>{if(o.classList.contains('ce')||ECAUSE.includes(o.value))o.remove()});
