@@ -259,7 +259,7 @@ header{padding-bottom:14px}
 <body>
 <header><div class="wrap">
   <div class="kinds" role="group" aria-label="ประเภทงาน">
-    <button data-k="install" aria-pressed="false"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="4"/><path d="M12 8v6M9 11h6"/></svg></span><span class="kx">งานติดตั้งมิเตอร์<small>ติดตั้งใหม่ · เพิ่มขนาด · ย้ายจุด · ชั่วคราว · เลิกไฟ</small></span></button>
+    <button data-k="install" aria-pressed="false"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="4"/><path d="M12 8v6M9 11h6"/></svg></span><span class="kx">งานติดตั้งมิเตอร์<small>ติดตั้งใหม่ · เพิ่มขนาด · ย้ายจุด · ชั่วคราว · ชั่วคราว→ถาวร · เลิกใช้ไฟ</small></span></button>
     <button data-k="replace" aria-pressed="true"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg></span><span class="kx">งานสับเปลี่ยนมิเตอร์ชำรุด<small>เปลี่ยนมิเตอร์เก่าที่ชำรุด</small></span></button>
   </div>
   <div class="brand"><svg class="logo li" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -309,7 +309,7 @@ header{padding-bottom:14px}
   <div class="search">
     <input type="search" id="q" placeholder="พิมพ์ CA, PEA NO. หรือชื่อผู้ใช้ไฟ" autocomplete="off" inputmode="search" aria-label="ค้นหา">
     <select id="fMonth" aria-label="กรองตามเดือน"><option value="">ทุกเดือน</option></select>
-    <select id="fJob" aria-label="กรองตามงาน"><option value="">ทุกงาน</option><option value="replace">สับเปลี่ยนมิเตอร์ชำรุด</option><option value="install">งานติดตั้ง (ทุกประเภท)</option><option>งานติดตั้งใหม่</option><option>งานเพิ่มขนาด</option><option>งานย้ายจุดติดตั้ง</option><option>งานไฟฟ้าชั่วคราว</option><option>งานเลิกไฟ</option></select>
+    <select id="fJob" aria-label="กรองตามงาน"><option value="">ทุกงาน</option><option value="replace">สับเปลี่ยนมิเตอร์ชำรุด</option><option value="install">งานติดตั้ง (ทุกประเภท)</option><option>งานติดตั้งใหม่</option><option>งานเพิ่มขนาด</option><option>งานย้ายจุดติดตั้ง</option><option>งานไฟฟ้าชั่วคราว</option><option>งานยกเลิกไฟชั่วคราวเป็นมิเตอร์ถาวร</option><option>งานเลิกใช้ไฟ</option></select>
   </div>
   <p class="hint" id="findInfo"></p>
   <div class="scroll"><table class="tbl stack" id="tbl"><thead><tr><th>วันที่</th><th>งาน</th><th>CA / ผู้ใช้ไฟ</th><th>PEA NO. เก่า</th><th>หน่วยเก่า</th><th>PEA NO. ใหม่ / ติดตั้ง</th><th>หน่วย</th><th>หมายเหตุ</th><th></th></tr></thead><tbody></tbody></table></div>
@@ -320,7 +320,7 @@ header{padding-bottom:14px}
 <section id="add" hidden>
   <h2 id="formTitle">บันทึกการสับเปลี่ยนมิเตอร์</h2>
   <form id="form" class="form" autocomplete="off">
-    <label class="i"><span>ประเภทงาน <span class="req">*</span></span><select id="iJob"><option value="">— เลือกประเภทงาน —</option><option>งานติดตั้งใหม่</option><option>งานเพิ่มขนาด</option><option>งานย้ายจุดติดตั้ง</option><option>งานไฟฟ้าชั่วคราว</option><option>งานเลิกไฟ</option></select></label>
+    <label class="i"><span>ประเภทงาน <span class="req">*</span></span><select id="iJob"><option value="">— เลือกประเภทงาน —</option><option>งานติดตั้งใหม่</option><option>งานเพิ่มขนาด</option><option>งานย้ายจุดติดตั้ง</option><option>งานไฟฟ้าชั่วคราว</option><option>งานยกเลิกไฟชั่วคราวเป็นมิเตอร์ถาวร</option><option>งานเลิกใช้ไฟ</option></select></label>
     <label><span>หมายเลข CA</span><input id="iCa" class="mono" inputmode="numeric"></label>
     <label><span><span class="kd">วันที่สับเปลี่ยน</span> <span class="req">*</span></span><input id="iDate" type="date" required></label>
     <label class="o"><span>สาเหตุที่ชำรุด</span><select id="iCause"><option value="">— เลือกสาเหตุ —</option><option>ขดลวดทองแดงไหม้ เนื่องจากใช้ไฟเกินพิกัด</option><option>ฝาครอบแตก</option><option>หมุนถอยหลัง</option><option>ตราตะกั่วของมิเตอร์ชำรุด</option><option>ตามวาระ</option><option>ไม่หมุน</option><option>หมุนติดขัด</option><option>ช็อตไหม้</option><option>อื่นๆ</option></select></label>
@@ -398,7 +398,8 @@ const norm=s=>String(s??'').replace(/[\s-]/g,'').toLowerCase();
 
 let isOwner=false;const pdfScope={};let allRows=[],rows=[];let kind='replace';try{kind=localStorage.getItem('meter-kind')==='install'?'install':'replace'}catch{}
 const KN={replace:'สับเปลี่ยนมิเตอร์ชำรุด',install:'ติดตั้งมิเตอร์'};
-const refilter=()=>{rows=allRows.filter(r=>(r.kind||'replace')===kind)};
+const TEMPJ='งานยกเลิกไฟชั่วคราวเป็นมิเตอร์ถาวร',TWO=j=>j==='งานเพิ่มขนาด'||j===TEMPJ;
+const refilter=()=>{allRows.forEach(r=>{if(r.job==='งานเลิกไฟ')r.job='งานเลิกใช้ไฟ'});rows=allRows.filter(r=>(r.kind||'replace')===kind)};
 let db=null,col=null,mode='local';let shown=50;let editId=null;let selMonth=null;let lastDel=null;
 const LS='meter-replace-v1';
 
@@ -485,8 +486,8 @@ $('#cancelEdit').onclick=()=>{resetForm();tab('find')};
 $('#form').addEventListener('submit',async e=>{e.preventDefault();
   const r={};for(const k in F)r[k]=$(F[k]).value.trim();
   if(kind==='install'&&!r.job){$('#formMsg').textContent='เลือกประเภทงาน';return}
-  const UP=kind==='install'&&r.job==='งานเพิ่มขนาด';
-  if(UP&&!r.peaOld){$('#formMsg').textContent='งานเพิ่มขนาดต้องกรอก PEA NO. มิเตอร์ลูกเดิม';return}
+  const UP=kind==='install'&&TWO(r.job);
+  if(UP&&!r.peaOld){$('#formMsg').textContent=r.job===TEMPJ?'งานนี้ต้องกรอก PEA NO. มิเตอร์ชั่วคราว':'งานเพิ่มขนาดต้องกรอก PEA NO. มิเตอร์ลูกเดิม';return}
   if((kind==='replace'&&!r.peaOld)||!r.peaNew||!r.date||!r.by){$('#formMsg').textContent=kind==='replace'?'กรอก PEA NO. เก่า, PEA NO. ใหม่, วันที่ และผู้ปฏิบัติงานให้ครบ':'กรอก PEA NO., วันที่ และผู้ปฏิบัติงานให้ครบ';return}
   if(kind==='install'){if(!UP){r.peaOld='';r.typeOld='';r.phaseOld='';r.unitOld=''}r.cause=''}else{r.job=''}r.amphoe='คำชะอี';r.province='มุกดาหาร';
   {const g=r.geo;delete r.geo;if(g){const m=g.match(/(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)/);if(!m||Math.abs(+m[1])>90||Math.abs(+m[2])>180){$('#formMsg').textContent='พิกัดไม่ถูกต้อง ใส่เป็น lat, long เช่น 13.756331, 100.501765';return}r.lat=+m[1];r.lng=+m[2]}else{r.lat='';r.lng=''}}
@@ -555,12 +556,12 @@ $('#expAll').onclick=()=>exportXlsx(sorted(),'งาน'+KN[kind]+'_ทั้ง
 
 /* ---------- job card image ---------- */
 function cardHtml(r){
-  const I=(r.kind||'replace')==='install',UP=I&&r.job==='งานเพิ่มขนาด';
+  const I=(r.kind||'replace')==='install',UP=I&&TWO(r.job),TJ=r.job===TEMPJ;
   const row=(k,v)=>v?`<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`:'';
   const met=(h,p,t,u)=>`<div><h4>${esc(h)}</h4><span class="p">${esc(p||'–')}</span>${t?'ขนาด '+esc(t):''}${u!==''&&u!=null?' · หน่วย '+esc(u):''}</div>`;
   const addr=[r.village,r.tambon&&'ต.'+r.tambon,(r.village||r.tambon)&&'อ.'+(r.amphoe||'คำชะอี'),(r.village||r.tambon)&&'จ.'+(r.province||'มุกดาหาร')].filter(Boolean).join(' ');
   const geo=r.lat!==''&&r.lat!=null&&isFinite(r.lat)?(+r.lat).toFixed(6)+', '+(+r.lng).toFixed(6):'';
-  const meters=I?(UP?met('มิเตอร์ลูกเดิม',r.peaOld,TPO(r),r.unitOld)+met('มิเตอร์ลูกใหม่',r.peaNew,TPN(r),r.unitNew):`<div style="grid-column:1/-1"><h4>มิเตอร์ที่ติดตั้ง</h4><span class="p">${esc(r.peaNew||'–')}</span>${(r.typeNew||r.phaseNew)?'ขนาด '+esc(TPN(r)):''}${r.unitNew!==''&&r.unitNew!=null?' · หน่วย '+esc(r.unitNew):''}</div>`)
+  const meters=I?(UP?met(TJ?'มิเตอร์ชั่วคราว':'มิเตอร์ลูกเดิม',r.peaOld,TPO(r),r.unitOld)+met(TJ?'มิเตอร์ใหม่ (ถาวร)':'มิเตอร์ลูกใหม่',r.peaNew,TPN(r),r.unitNew):`<div style="grid-column:1/-1"><h4>มิเตอร์ที่ติดตั้ง</h4><span class="p">${esc(r.peaNew||'–')}</span>${(r.typeNew||r.phaseNew)?'ขนาด '+esc(TPN(r)):''}${r.unitNew!==''&&r.unitNew!=null?' · หน่วย '+esc(r.unitNew):''}</div>`)
     :met('มิเตอร์เก่า (ชำรุด)',r.peaOld,TPO(r),r.unitOld)+met('มิเตอร์ใหม่',r.peaNew,TPN(r),r.unitNew);
   const now=new Date();
   return `<div class="jc"><div class="hd${I?' n':''}"><small>${I?'งานติดตั้งมิเตอร์':'งานสับเปลี่ยนมิเตอร์ชำรุด'}</small><b>${esc(I?r.job||'งานติดตั้ง':'สาเหตุ: '+(r.cause||'ไม่ระบุ'))}</b><small>วันที่ปฏิบัติงาน ${esc(thDate(r.date))}</small></div>
@@ -721,11 +722,12 @@ function updCauses(){const cs=$('#iCause'),on=ETYPE.includes($('#iTOld').value),
   let h=$('#ceHint');if(!h){h=document.createElement('small');h.id='ceHint';h.className='hint';h.style.margin='0';cs.after(h)}h.textContent=on?'มิเตอร์ '+$('#iTOld').value+' เลือกสาเหตุ "จอไม่แสดงค่า" หรือ "Bluetooth ไม่ได้" ได้':'';}
 $('#iTOld').addEventListener('change',updCauses);
 function updLabels(){updCauses();
-  const I=kind==='install',U=I&&$('#iJob').value==='งานเพิ่มขนาด';document.body.classList.toggle('kup',U);
+  const I=kind==='install',J=$('#iJob').value,U=I&&TWO(J),TJ=J===TEMPJ;document.body.classList.toggle('kup',U);
+  const O=TJ?'มิเตอร์ชั่วคราว':'มิเตอร์ลูกเดิม',N=TJ?'มิเตอร์ใหม่ (ถาวร)':'มิเตอร์ลูกใหม่';
   $('.kd').textContent=I?'วันที่ปฏิบัติงาน':'วันที่สับเปลี่ยน';
-  $('.ko').textContent=U?'PEA NO. มิเตอร์ลูกเดิม':'PEA NO. มิเตอร์เก่า (ชำรุด)';$('.kto').textContent=U?'ขนาดมิเตอร์ลูกเดิม':'ประเภทมิเตอร์เก่า';$('.kuo').textContent=U?'หน่วยมิเตอร์ลูกเดิม':'หน่วยมิเตอร์เก่า';
-  $('.kn').textContent=U?'PEA NO. มิเตอร์ลูกใหม่':I?'PEA NO. มิเตอร์ที่ติดตั้ง':'PEA NO. มิเตอร์ใหม่';
-  $('.kt').textContent=U?'ขนาดมิเตอร์ลูกใหม่':I?'ประเภทมิเตอร์':'ประเภทมิเตอร์ใหม่';$('.ku').textContent=U?'หน่วยมิเตอร์ลูกใหม่':I?'หน่วยมิเตอร์':'หน่วยมิเตอร์ใหม่';
+  $('.ko').textContent=U?'PEA NO. '+O:'PEA NO. มิเตอร์เก่า (ชำรุด)';$('.kto').textContent=U?'ขนาด'+O:'ประเภทมิเตอร์เก่า';$('.kuo').textContent=U?'หน่วย'+O:'หน่วยมิเตอร์เก่า';
+  $('.kn').textContent=U?'PEA NO. '+N:I?'PEA NO. มิเตอร์ที่ติดตั้ง':'PEA NO. มิเตอร์ใหม่';
+  $('.kt').textContent=U?'ขนาด'+N:I?'ประเภทมิเตอร์':'ประเภทมิเตอร์ใหม่';$('.ku').textContent=U?'หน่วย'+N:I?'หน่วยมิเตอร์':'หน่วยมิเตอร์ใหม่';
   $('#iOld').required=!I||U;
 }
 $('#iJob').addEventListener('change',updLabels);
