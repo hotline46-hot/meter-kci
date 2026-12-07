@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3b1a5e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="METER KCI">
-<title>ทะเบียนสับเปลี่ยนมิเตอร์ชำรุด</title>
+<title>งานสับเปลี่ยนมิเตอร์ชำรุด</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -283,7 +283,7 @@ header{padding-bottom:14px}
 <rect x="34" y="72" width="52" height="15" rx="5" fill="#3b1a5e"/>
 <text x="60" y="84" text-anchor="middle" fill="#f28c00" font-family="monospace" font-weight="700" font-size="12" textLength="44" lengthAdjust="spacingAndGlyphs">SWAP</text>
 <path d="M60 91 l-6 8 h5 l-3 6 9-10 h-5 l3-4z" fill="#f2a93b" stroke="#3b1a5e" stroke-width="2" stroke-linejoin="round"/>
-</svg><h1 id="h1">ทะเบียนสับเปลี่ยนมิเตอร์ชำรุด</h1></div>
+</svg><h1 id="h1">งานสับเปลี่ยนมิเตอร์ชำรุด</h1></div>
   <p class="sub">ค้นหาด้วยหมายเลข CA หรือ PEA NO. ได้ทันที บันทึกงานใหม่ และดูสรุปรายเดือน</p>
   <div class="kpis">
     <div><b id="kAll" class="num">0</b><span>รายการทั้งหมด</span></div>
@@ -541,7 +541,7 @@ async function exportXlsx(list,name,sum,msgSel){
   if(!dl){msg.textContent='หน้านี้ดาวน์โหลดไฟล์ไม่ได้ในมุมมองนี้ ลองเปิดใน claude.ai บนเบราว์เซอร์';return}
   try{await dl.save({filename:name,data:new Uint8Array(buf)});msg.textContent='บันทึกไฟล์แล้ว'}catch(e){msg.textContent=e.code==='declined'?'ยกเลิกการดาวน์โหลด':'ดาวน์โหลดไม่สำเร็จ ('+e.code+')'}
 }
-$('#expAll').onclick=()=>exportXlsx(sorted(),'ทะเบียน'+KN[kind]+'_ทั้งหมด.xlsx',null,'#expMsg');
+$('#expAll').onclick=()=>exportXlsx(sorted(),'งาน'+KN[kind]+'_ทั้งหมด.xlsx',null,'#expMsg');
 
 /* ---------- job card image ---------- */
 function cardHtml(r){
@@ -719,7 +719,7 @@ function setKind(k,init){
   kind=k;try{localStorage.setItem('meter-kind',k)}catch{}
   const I=k==='install';document.body.classList.toggle('ki',I);
   document.querySelectorAll('.kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
-  $('#h1').textContent=I?'ทะเบียนงานติดตั้งมิเตอร์':'ทะเบียนสับเปลี่ยนมิเตอร์ชำรุด';document.title=$('#h1').textContent;
+  $('#h1').textContent=I?'งานติดตั้งมิเตอร์':'งานสับเปลี่ยนมิเตอร์ชำรุด';document.title=$('#h1').textContent;
   updLabels();
   if(!init){resetForm();shown=50;selMonth=null}
   $('nav button[data-t=io]').hidden=I;if(I&&!$('#io').hidden)tab('find');
