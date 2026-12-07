@@ -457,7 +457,7 @@ function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(allRows))}catch{
 const DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(body){const res=await fetch(API,body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{cache:'no-store'});if(!res.ok)throw Object.assign(new Error('http '+res.status),{code:'http'+res.status});return res.json()}
-async function sheetCall(body){const r=await api({...body,code:CODE.save});if(!r.ok){if(r.error==='bad'){CODE.save='';throw Object.assign(new Error('รหัสไม่ถูกต้อง'),{code:'รหัสไม่ถูกต้อง'})}throw Object.assign(new Error(r.error),{code:r.error})}}
+async function sheetCall(body){const r=await api({...body,code:CODE.save});if(!r.ok){if(r.error==='bad'){CODE.save='';throw Object.assign(new Error('รหัสไม่ถูกต้อง'),{code:'รหัสไม่ถูกต้อง'})}if(String(r.error).startsWith('dup')){const m=String(r.error).slice(4);throw Object.assign(new Error('dup'),{code:'มิเตอร์ PEA '+m+' บันทึกไว้แล้วในวันเดียวกัน บันทึกซ้ำไม่ได้'})}throw Object.assign(new Error(r.error),{code:r.error})}}
 async function put(r){
   if(mode==='db')await sheetCall({action:'put',rec:r});
   const i=allRows.findIndex(x=>x.id===r.id);if(i>=0)allRows[i]=r;else allRows.push(r);refilter();saveLocal();render();
@@ -533,6 +533,9 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
   if((kind==='replace'&&!r.peaOld)||!r.peaNew||!r.date||!r.by){$('#formMsg').textContent=kind==='replace'?'กรอก PEA NO. เก่า, PEA NO. ใหม่, วันที่ และผู้ปฏิบัติงานให้ครบ':'กรอก PEA NO., วันที่ และผู้ปฏิบัติงานให้ครบ';return}
   if(kind==='install'){r.pos=(r.pos||'').toUpperCase();if(!UP){r.peaOld='';r.typeOld='';r.phaseOld='';r.unitOld=''}r.cause=''}else{r.job='';r.pos='';r.line=''}r.amphoe='คำชะอี';r.province='มุกดาหาร';
   {const g=r.geo;delete r.geo;if(g){const m=g.match(/(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)/);if(!m||Math.abs(+m[1])>90||Math.abs(+m[2])>180){$('#formMsg').textContent='พิกัดไม่ถูกต้อง ใส่เป็น lat, long เช่น 13.756331, 100.501765';return}r.lat=+m[1];r.lng=+m[2]}else{r.lat='';r.lng=''}}
+  {const nz=v=>String(v||'').replace(/\s+/g,'').toUpperCase();const mine=[r.peaOld,r.peaNew].map(nz).filter(Boolean);
+   const hit=allRows.find(x=>x.id!==editId&&x.date===r.date&&[x.peaOld,x.peaNew].map(nz).some(v=>v&&mine.includes(v)));
+   if(hit){const m=[hit.peaOld,hit.peaNew].map(nz).find(v=>v&&mine.includes(v));$('#formMsg').textContent='บันทึกซ้ำไม่ได้: มิเตอร์ PEA '+m+' บันทึกไว้แล้วในวันที่ '+thDate(r.date)+(hit.ca?' (CA '+hit.ca+')':'')+' ถ้าต้องการแก้ ให้ไปที่ค้นหาแล้วกดแก้ไขรายการเดิม';return}}
   if(!await gate('save'))return;
   try{localStorage.setItem('meter-by',r.by)}catch{}
   const old=editId&&allRows.find(x=>x.id===editId);

@@ -82,6 +82,19 @@ function codeOk_(kind, code) {
   return 'bad';
 }
 
+// returns the duplicated meter number if another record has the same PEA NO. on the same date, else ''
+function dupOf_(r) {
+  const nz = v => String(v == null ? '' : v).replace(/\s+/g, '').toUpperCase();
+  const mine = [r.peaOld, r.peaNew].map(nz).filter(String);
+  if (!mine.length || !r.date) return '';
+  for (const x of list_()) {
+    if (String(x.id) === String(r.id) || x.date !== r.date) continue;
+    const hit = [x.peaOld, x.peaNew].map(nz).find(v => v && mine.indexOf(v) >= 0);
+    if (hit) return hit;
+  }
+  return '';
+}
+
 function doGet() {
   return out_({ok: true, rows: list_()});
 }
@@ -97,6 +110,10 @@ function doPost(e) {
     const ids = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(v => String(v[0])) : [];
     if (b.action === 'put' || b.action === 'bulk') {
       const recs = b.action === 'put' ? [b.rec] : (b.recs || []);
+      if (b.action === 'put' && b.rec) {            // block duplicate: same meter number on the same date
+        const d = dupOf_(b.rec);
+        if (d) return out_({ok: false, error: 'dup:' + d});
+      }
       recs.forEach(r => {
         if (!r || !r.id) return;
         const i = ids.indexOf(String(r.id));
