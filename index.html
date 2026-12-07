@@ -701,10 +701,10 @@ $('#fmGo').onclick=async()=>{
 $('#pwF').addEventListener('submit',async e=>{e.preventDefault();const code=$('#pwI').value.trim();$('#pwM').textContent='กำลังตรวจรหัส…';let res;try{res=await api({action:'check',kind:pwKind,code})}catch(err){$('#pwM').textContent='ตรวจรหัสไม่ได้ (ไม่มีอินเทอร์เน็ต?)';return}if(res.ok){CODE[pwKind]=code;$('#pw').close();pwRes?.(true);pwRes=null}else{$('#pwM').textContent=res.error==='locked'?'ใส่รหัสผิดหลายครั้ง ระบบล็อก 10 นาที':'รหัสไม่ถูกต้อง';$('#pwI').select()}});
 $('#pwNo').onclick=()=>{$('#pw').close();pwRes?.(false);pwRes=null};
 $('#pw').addEventListener('cancel',()=>{pwRes?.(false);pwRes=null});
-var ECAUSE=['จอไม่แสดงค่า','Bluetooth ไม่ได้'],ETYPE=['TOU5(45)','TOU5(100)','5(100)'];
+var ECAUSE=['จอไม่แสดงค่า','Bluetooth ไม่ได้'],ETYPE=['TOU5(45)','TOU5(100)','5(100)','5(6)'];
 function updCauses(){const cs=$('#iCause'),on=ETYPE.includes($('#iTOld').value),v=cs.value;
   if(!ECAUSE)return;cs.querySelectorAll('option').forEach(o=>{if(o.classList.contains('ce')||ECAUSE.includes(o.value))o.remove()});
-  if(on||ECAUSE.includes(v)){const ref=[...cs.options].find(o=>o.value==='อื่นๆ');for(const c of ECAUSE){const o=document.createElement('option');o.className='ce';o.textContent=c+(on?'':' (เฉพาะมิเตอร์ TOU/5(100))');o.value=c;cs.insertBefore(o,ref||null)}}
+  if(on||ECAUSE.includes(v)){const ref=[...cs.options].find(o=>o.value==='อื่นๆ');for(const c of ECAUSE){const o=document.createElement('option');o.className='ce';o.textContent=c+(on?'':' (เฉพาะมิเตอร์ TOU/5(100)/5(6))');o.value=c;cs.insertBefore(o,ref||null)}}
   cs.value=v;
   let h=$('#ceHint');if(!h){h=document.createElement('small');h.id='ceHint';h.className='hint';h.style.margin='0';cs.after(h)}h.textContent=on?'มิเตอร์ '+$('#iTOld').value+' เลือกสาเหตุ "จอไม่แสดงค่า" หรือ "Bluetooth ไม่ได้" ได้':'';}
 $('#iTOld').addEventListener('change',updCauses);
