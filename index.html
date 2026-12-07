@@ -140,7 +140,7 @@ body.ki .form>*{order:30}
 body.ki .form label:has(#iJob){order:1;grid-column:span 2}body.ki .form label:has(#iDate){order:2}
 body.ki .form label:has(#iOld){order:3}body.ki .form label:has(#iTOld){order:4}body.ki .form label:has(#iUOld){order:5}
 body.ki .form label:has(#iNew){order:6}body.ki .form label:has(#iTNew){order:7}body.ki .form label:has(#iUNew){order:8}
-body.ki .form label:has(#iCa){order:9}body.ki .form label:has(#iFn){order:10}body.ki .form label:has(#iVil){order:11}
+body.ki .form label:has(#iPos){order:9}body.ki .form label:has(#iCa){order:9}body.ki .form label:has(#iFn){order:10}body.ki .form label:has(#iVil){order:11}
 body.ki .form label:has(#iTb){order:12}body.ki .form label.am{order:13}body.ki .form label.pv{order:14}
 body.ki .form .geo{order:15}body.ki .form label:has(#iBy){order:16}body.ki .form label:has(#iNote){order:17}
 @media(max-width:700px){body.ki .form label:has(#iJob){grid-column:1/-1}}
@@ -321,7 +321,7 @@ header{padding-bottom:14px}
   <h2 id="formTitle">บันทึกการสับเปลี่ยนมิเตอร์</h2>
   <form id="form" class="form" autocomplete="off">
     <label class="i"><span>ประเภทงาน <span class="req">*</span></span><select id="iJob"><option value="">— เลือกประเภทงาน —</option><option>งานติดตั้งใหม่</option><option>งานเพิ่มขนาด</option><option>งานย้ายจุดติดตั้ง</option><option>งานไฟฟ้าชั่วคราว</option><option>งานยกเลิกไฟชั่วคราวเป็นมิเตอร์ถาวร</option><option>งานเลิกใช้ไฟ</option></select></label>
-    <label><span>หมายเลข CA</span><input id="iCa" class="mono" inputmode="numeric"></label>
+    <label class="i"><span>จุดติดตั้ง</span><input id="iPos" class="mono" list="posList" placeholder="เช่น 1S01" autocapitalize="characters" style="text-transform:uppercase"><datalist id="posList"><option value="1S01"><option value="1S02"><option value="1S03"><option value="1S04"><option value="2S01"><option value="2S02"><option value="2S03"><option value="2S04"></datalist><small class="hint" style="margin:0">พิมพ์เองได้ เช่น 1S01 = ซ้าย เครื่องที่ 1</small></label><label><span>หมายเลข CA</span><input id="iCa" class="mono" inputmode="numeric"></label>
     <label><span><span class="kd">วันที่สับเปลี่ยน</span> <span class="req">*</span></span><input id="iDate" type="date" required></label>
     <label class="o"><span>สาเหตุที่ชำรุด</span><select id="iCause"><option value="">— เลือกสาเหตุ —</option><option>ขดลวดทองแดงไหม้ เนื่องจากใช้ไฟเกินพิกัด</option><option>ฝาครอบแตก</option><option>หมุนถอยหลัง</option><option>ตราตะกั่วของมิเตอร์ชำรุด</option><option>ตามวาระ</option><option>ไม่หมุน</option><option>หมุนติดขัด</option><option>ช็อตไหม้</option><option>อื่นๆ</option></select></label>
     <label class="o up"><span><span class="ko">PEA NO. มิเตอร์เก่า (ชำรุด)</span> <span class="req">*</span></span><input id="iOld" class="mono" required></label>
@@ -459,9 +459,9 @@ function renderFind(){
   if(jb==='replace'||jb==='install')list=list.filter(r=>(r.kind||'replace')===jb);else if(jb)list=list.filter(r=>r.job===jb);
   if(m)list=list.filter(r=>(r.date||'').startsWith(m));
   const qt=$('#q').value.trim().toLowerCase();
-  if(q)list=list.filter(r=>norm(r.ca).includes(q)||norm(r.peaOld).includes(q)||norm(r.peaNew).includes(q)||[r.fname,r.lname,(r.fname||'')+(r.lname||''),r.village,r.tambon].some(v=>v&&norm(v).includes(q)));
+  if(q)list=list.filter(r=>norm(r.ca).includes(q)||norm(r.peaOld).includes(q)||norm(r.peaNew).includes(q)||norm(r.pos).includes(q)||[r.fname,r.lname,(r.fname||'')+(r.lname||''),r.village,r.tambon].some(v=>v&&norm(v).includes(q)));
   const tb=$('#tbl tbody');const part=list.slice(0,shown);
-  tb.innerHTML=part.map(r=>`<tr><td class="num" style="white-space:nowrap">${esc(thDate(r.date))}</td><td>${(r.kind||'replace')==='install'?`<span class="kb n">ติดตั้ง</span><br>${esc(r.job)}`:`<span class="kb r">สับเปลี่ยน</span>${r.cause?'<br>'+esc(r.cause):''}`}</td><td class="mono">${hl(r.ca,q)}${r.fname||r.lname?`<div style="font-family:inherit">${hl(((r.fname||'')+' '+(r.lname||'')).trim(),q)}</div>`:''}${r.village||r.tambon?`<div class="hint" style="margin:0;font-family:inherit">${esc([r.village,r.tambon&&('ต.'+r.tambon),r.amphoe&&('อ.'+r.amphoe)].filter(Boolean).join(' '))}</div>`:''}</td><td class="mono">${hl(r.peaOld,q)}${(r.typeOld||r.phaseOld)?`<br><span class="pill">${esc(TPO(r))}</span>`:''}</td><td class="num">${esc(r.unitOld)}</td><td class="mono">${hl(r.peaNew,q)||'<span class="pill">ยังไม่ระบุ</span>'}${(r.typeNew||r.phaseNew)?`<br><span class="pill">${esc(TPN(r))}</span>`:''}</td><td class="num">${esc(r.unitNew)}</td><td>${esc(r.note)}${r.by?` <span class="pill">${esc(r.by)}</span>`:''}${r.lat!==''&&r.lat!=null&&isFinite(r.lat)?` <a class="pill" href="https://www.google.com/maps?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">แผนที่ ${(+r.lat).toFixed(5)}, ${(+r.lng).toFixed(5)}</a>`:''}</td><td class="act"><button class="btn sm ex" data-c="${esc(r.id)}">รูป</button> <button class="btn sm" data-e="${esc(r.id)}">แก้ไข</button> <button class="btn sm del" data-d="${esc(r.id)}">ลบ</button></td></tr>`).join('');
+  tb.innerHTML=part.map(r=>`<tr><td class="num" style="white-space:nowrap">${esc(thDate(r.date))}</td><td>${(r.kind||'replace')==='install'?`<span class="kb n">ติดตั้ง</span><br>${esc(r.job)}${r.pos?`<br><span class="pill">จุด ${esc(r.pos)}</span>`:''}`:`<span class="kb r">สับเปลี่ยน</span>${r.cause?'<br>'+esc(r.cause):''}`}</td><td class="mono">${hl(r.ca,q)}${r.fname||r.lname?`<div style="font-family:inherit">${hl(((r.fname||'')+' '+(r.lname||'')).trim(),q)}</div>`:''}${r.village||r.tambon?`<div class="hint" style="margin:0;font-family:inherit">${esc([r.village,r.tambon&&('ต.'+r.tambon),r.amphoe&&('อ.'+r.amphoe)].filter(Boolean).join(' '))}</div>`:''}</td><td class="mono">${hl(r.peaOld,q)}${(r.typeOld||r.phaseOld)?`<br><span class="pill">${esc(TPO(r))}</span>`:''}</td><td class="num">${esc(r.unitOld)}</td><td class="mono">${hl(r.peaNew,q)||'<span class="pill">ยังไม่ระบุ</span>'}${(r.typeNew||r.phaseNew)?`<br><span class="pill">${esc(TPN(r))}</span>`:''}</td><td class="num">${esc(r.unitNew)}</td><td>${esc(r.note)}${r.by?` <span class="pill">${esc(r.by)}</span>`:''}${r.lat!==''&&r.lat!=null&&isFinite(r.lat)?` <a class="pill" href="https://www.google.com/maps?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">แผนที่ ${(+r.lat).toFixed(5)}, ${(+r.lng).toFixed(5)}</a>`:''}</td><td class="act"><button class="btn sm ex" data-c="${esc(r.id)}">รูป</button> <button class="btn sm" data-e="${esc(r.id)}">แก้ไข</button> <button class="btn sm del" data-d="${esc(r.id)}">ลบ</button></td></tr>`).join('');
   $('#tbl').hidden=!part.length;
   const em=$('#findEmpty');em.hidden=!!part.length;
   em.textContent=allRows.length?'ไม่พบรายการที่ตรงกับ “'+$('#q').value+'” ลองพิมพ์เลขให้สั้นลง หรือเลือก “ทุกเดือน”':'ยังไม่มีข้อมูล เริ่มจากแท็บ “บันทึกรายการ” ';
@@ -474,7 +474,7 @@ $('#more').onclick=()=>{shown+=100;renderFind()};
 $('#tbl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)startEdit(b.dataset.e);if(b.dataset.c){const rr=allRows.find(x=>x.id===b.dataset.c);if(rr&&await gate('export'))exportCard(rr)}if(b.dataset.d&&await gate())askDel(b.dataset.d)});
 
 
-const F={fname:'#iFn',village:'#iVil',tambon:'#iTb',geo:'#iGeo',job:'#iJob',ca:'#iCa',date:'#iDate',peaOld:'#iOld',typeOld:'#iTOld',phaseOld:'#iPOld',unitOld:'#iUOld',peaNew:'#iNew',typeNew:'#iTNew',phaseNew:'#iPNew',unitNew:'#iUNew',cause:'#iCause',by:'#iBy',note:'#iNote'};
+const F={fname:'#iFn',village:'#iVil',tambon:'#iTb',geo:'#iGeo',job:'#iJob',pos:'#iPos',ca:'#iCa',date:'#iDate',peaOld:'#iOld',typeOld:'#iTOld',phaseOld:'#iPOld',unitOld:'#iUOld',peaNew:'#iNew',typeNew:'#iTNew',phaseNew:'#iPNew',unitNew:'#iUNew',cause:'#iCause',by:'#iBy',note:'#iNote'};
 /* ---------- form ---------- */
 function setNoGeo(on){$('#iNoGeo').checked=on;$('.geo').classList.toggle('off',on);$('#iGeo').disabled=on;$('#gpsBtn').disabled=on;if(on)$('#iGeo').value='';$('#geoHint').textContent=on?'รายการนี้จะไม่บันทึกพิกัด':'กด "ใช้ตำแหน่งตอนนี้" เมื่ออยู่หน้างาน หรือวางพิกัดที่คัดลอกจาก Google Maps'}
 function resetForm(keepDate){setNoGeo(false);const d=$('#iDate').value;for(const k in F)$(F[k]).value='';if(typeof updLabels==='function')updLabels();$('#iDate').value=keepDate&&d?d:today();editId=null;$('#formTitle').textContent=kind==='install'?'บันทึกงานติดตั้งมิเตอร์':'บันทึกการสับเปลี่ยนมิเตอร์';$('#save').textContent='บันทึก';$('#cancelEdit').hidden=true;$('#dup').hidden=true}
@@ -489,7 +489,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
   const UP=kind==='install'&&TWO(r.job);
   if(UP&&!r.peaOld){$('#formMsg').textContent=r.job===TEMPJ?'งานนี้ต้องกรอก PEA NO. มิเตอร์ชั่วคราว':'งานเพิ่มขนาดต้องกรอก PEA NO. มิเตอร์ลูกเดิม';return}
   if((kind==='replace'&&!r.peaOld)||!r.peaNew||!r.date||!r.by){$('#formMsg').textContent=kind==='replace'?'กรอก PEA NO. เก่า, PEA NO. ใหม่, วันที่ และผู้ปฏิบัติงานให้ครบ':'กรอก PEA NO., วันที่ และผู้ปฏิบัติงานให้ครบ';return}
-  if(kind==='install'){if(!UP){r.peaOld='';r.typeOld='';r.phaseOld='';r.unitOld=''}r.cause=''}else{r.job=''}r.amphoe='คำชะอี';r.province='มุกดาหาร';
+  if(kind==='install'){r.pos=(r.pos||'').toUpperCase();if(!UP){r.peaOld='';r.typeOld='';r.phaseOld='';r.unitOld=''}r.cause=''}else{r.job='';r.pos=''}r.amphoe='คำชะอี';r.province='มุกดาหาร';
   {const g=r.geo;delete r.geo;if(g){const m=g.match(/(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)/);if(!m||Math.abs(+m[1])>90||Math.abs(+m[2])>180){$('#formMsg').textContent='พิกัดไม่ถูกต้อง ใส่เป็น lat, long เช่น 13.756331, 100.501765';return}r.lat=+m[1];r.lng=+m[2]}else{r.lat='';r.lng=''}}
   if(!await gate('save'))return;
   const old=editId&&allRows.find(x=>x.id===editId);
@@ -537,13 +537,13 @@ function renderMonth(){
 }
 
 /* ---------- export ---------- */
-const HEAD=['วันที่','CA','PEA NO. เก่า','ประเภทมิเตอร์เก่า','หน่วยมิเตอร์เก่า','PEA NO. ใหม่','ประเภทมิเตอร์ใหม่','หน่วยมิเตอร์ใหม่','สาเหตุ','ผู้ปฏิบัติงาน','หมายเหตุ','ประเภทงาน','Latitude','Longitude','ชื่อ-นามสกุล','(ว่าง)','บ้าน/หมู่ที่','ตำบล','อำเภอ','จังหวัด','เฟส/สาย เก่า','เฟส/สาย ใหม่'];
-const toRow=r=>[thDate(r.date),r.ca||'',r.peaOld,r.typeOld||'',r.unitOld||'',r.peaNew||'',r.typeNew||'',r.unitNew||'',r.cause||'',r.by||'',r.note||'',r.job||'',r.lat??'',r.lng??'',r.fname||'',r.lname||'',r.village||'',r.tambon||'',r.amphoe||'',r.province||'',r.phaseOld||'',r.phaseNew||''];
+const HEAD=['วันที่','CA','PEA NO. เก่า','ประเภทมิเตอร์เก่า','หน่วยมิเตอร์เก่า','PEA NO. ใหม่','ประเภทมิเตอร์ใหม่','หน่วยมิเตอร์ใหม่','สาเหตุ','ผู้ปฏิบัติงาน','หมายเหตุ','ประเภทงาน','Latitude','Longitude','ชื่อ-นามสกุล','(ว่าง)','บ้าน/หมู่ที่','ตำบล','อำเภอ','จังหวัด','เฟส/สาย เก่า','เฟส/สาย ใหม่','จุดติดตั้ง'];
+const toRow=r=>[thDate(r.date),r.ca||'',r.peaOld,r.typeOld||'',r.unitOld||'',r.peaNew||'',r.typeNew||'',r.unitNew||'',r.cause||'',r.by||'',r.note||'',r.job||'',r.lat??'',r.lng??'',r.fname||'',r.lname||'',r.village||'',r.tambon||'',r.amphoe||'',r.province||'',r.phaseOld||'',r.phaseNew||'',r.pos||''];
 async function exportXlsx(list,name,sum,msgSel){
   const msg=$(msgSel);if(!isOwner)return;if(!await gate('export'))return;
   if(!window.XLSX){msg.textContent='ตัวสร้างไฟล์ Excel ยังโหลดไม่เสร็จ ลองอีกครั้ง';return}
   const wb=XLSX.utils.book_new();
-  const W=[14,14,16,12,12,16,12,12,22,16,30,20,12,12,14,16,18,14,12,12,12,12];const keep=HEAD.map((_,i)=>kind==='replace'?i!==11&&i!==15:i!==8);const ord=kind==='install'?[0,11,1,14,16,17,18,19,2,3,20,4,5,6,21,7,12,13,9,10]:[0,1,14,16,17,18,19,2,3,20,4,5,6,21,7,8,12,13,9,10];const f=a=>ord.filter(i=>keep[i]).map(i=>a[i]);
+  const W=[14,14,16,12,12,16,12,12,22,16,30,20,12,12,14,16,18,14,12,12,12,12,12];const keep=HEAD.map((_,i)=>kind==='replace'?i!==11&&i!==15&&i!==22:i!==8);const ord=kind==='install'?[0,11,22,1,14,16,17,18,19,2,3,20,4,5,6,21,7,12,13,9,10]:[0,1,14,16,17,18,19,2,3,20,4,5,6,21,7,8,12,13,9,10];const f=a=>ord.filter(i=>keep[i]).map(i=>a[i]);
   const ws=XLSX.utils.aoa_to_sheet([f(HEAD),...list.map(r=>f(toRow(r)))]);ws['!cols']=f(W).map(w=>({wch:w}));
   if(sum){const s=XLSX.utils.aoa_to_sheet([['สรุปงาน'+KN[kind],ymLabel(sum.ym)],['รวม (เครื่อง)',sum.total],[],[kind==='replace'?'สาเหตุ':'ประเภทงาน','จำนวน'],...sum.causes,[],['ประเภทมิเตอร์ใหม่','จำนวน'],...sum.types]);s['!cols']=[{wch:30},{wch:14}];XLSX.utils.book_append_sheet(wb,s,'สรุป')}
   XLSX.utils.book_append_sheet(wb,ws,'รายการ');
@@ -565,7 +565,7 @@ function cardHtml(r){
     :met('มิเตอร์เก่า (ชำรุด)',r.peaOld,TPO(r),r.unitOld)+met('มิเตอร์ใหม่',r.peaNew,TPN(r),r.unitNew);
   const now=new Date();
   return `<div class="jc"><div class="hd${I?' n':''}"><small>${I?'งานติดตั้งมิเตอร์':'งานสับเปลี่ยนมิเตอร์ชำรุด'}</small><b>${esc(I?r.job||'งานติดตั้ง':'สาเหตุ: '+(r.cause||'ไม่ระบุ'))}</b><small>วันที่ปฏิบัติงาน ${esc(thDate(r.date))}</small></div>
-  <div class="bd"><div class="mt">${meters}</div>${row('CA',r.ca)}${row('ผู้ใช้ไฟ',((r.fname||'')+' '+(r.lname||'')).trim())}${row('ที่อยู่',addr)}${row('พิกัด',geo)}${row('ผู้ปฏิบัติงาน',r.by)}${row('หมายเหตุ',r.note)}</div>
+  <div class="bd"><div class="mt">${meters}</div>${row('จุดติดตั้ง',r.pos)+row('CA',r.ca)}${row('ผู้ใช้ไฟ',((r.fname||'')+' '+(r.lname||'')).trim())}${row('ที่อยู่',addr)}${row('พิกัด',geo)}${row('ผู้ปฏิบัติงาน',r.by)}${row('หมายเหตุ',r.note)}</div>
   <div class="ft">ออกรูปเมื่อ ${now.getDate()} ${THs[now.getMonth()]} ${now.getFullYear()+543} ${pad(now.getHours())}:${pad(now.getMinutes())} น.</div></div>`;
 }
 async function exportCard(r){
@@ -599,7 +599,7 @@ async function exportPdf(ym,scope,msgSel){
   const tbl=(h,rs)=>`<table><thead><tr>${h.map(x=>`<th class="${x[1]||''}">${esc(x[0])}</th>`).join('')}</tr></thead><tbody>${rs.join('')}</tbody></table>`;
   const twoCol=(name,arr)=>{const T=arr.reduce((a,b)=>a+b[1],0)||1;return tbl([[name],['จำนวน','n'],['ร้อยละ','n']],arr.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v}</td><td class="n">${(v/T*100).toFixed(1)}</td></tr>`).concat(`<tr><th>รวม</th><th class="n">${arr.reduce((a,b)=>a+b[1],0)}</th><th class="n">100.0</th></tr>`))};
   const rowR=(r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(thDate(r.date))}</td><td>${esc(r.ca)}${r.fname?'<br>'+esc(r.fname):''}${r.tambon?' ต.'+esc(r.tambon):''}</td><td>${esc(r.peaOld)}</td><td>${esc(TPO(r))}</td><td class="n">${esc(r.unitOld)}</td><td>${esc(r.peaNew)}</td><td>${esc(TPN(r))}</td><td class="n">${esc(r.unitNew)}</td><td>${esc(r.cause)}</td></tr>`;
-  const rowI=(r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(thDate(r.date))}</td><td>${esc(r.job)}</td><td>${esc(r.ca)}<br>${esc(((r.fname||'')+' '+(r.lname||'')).trim())}${r.tambon?' ต.'+esc(r.tambon):''}</td><td>${esc(r.peaOld)}</td><td>${esc(TPO(r))}</td><td class="n">${esc(r.unitOld)}</td><td>${esc(r.peaNew)}</td><td>${esc(TPN(r))}</td><td class="n">${esc(r.unitNew)}</td></tr>`;
+  const rowI=(r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(thDate(r.date))}</td><td>${esc(r.job)}${r.pos?'<br>จุด '+esc(r.pos):''}</td><td>${esc(r.ca)}<br>${esc(((r.fname||'')+' '+(r.lname||'')).trim())}${r.tambon?' ต.'+esc(r.tambon):''}</td><td>${esc(r.peaOld)}</td><td>${esc(TPO(r))}</td><td class="n">${esc(r.unitOld)}</td><td>${esc(r.peaNew)}</td><td>${esc(TPN(r))}</td><td class="n">${esc(r.unitNew)}</td></tr>`;
   const DHR=[['ลำดับ','n'],['วันที่'],['CA / ผู้ใช้ไฟ'],['PEA เก่า'],['ประเภท'],['หน่วย','n'],['PEA ใหม่'],['ประเภท'],['หน่วย','n'],['สาเหตุ']];
   const DHI=[['ลำดับ','n'],['วันที่'],['ประเภทงาน'],['CA / ผู้ใช้ไฟ'],['PEA เดิม'],['ขนาด'],['หน่วย','n'],['PEA ใหม่/ติดตั้ง'],['ขนาด'],['หน่วย','n']];
   const dtxt=(n,p)=>{const d=n-p;return d===0?'เท่าเดิม':(d>0?'+':'')+d};
