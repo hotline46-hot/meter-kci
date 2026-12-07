@@ -632,7 +632,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
   const old=editId&&allRows.find(x=>x.id===editId);
   r.kind=old?.kind||kind;r.id=editId||newId();r.at=old?.at||Date.now();r.edited=editId?Date.now():undefined;if(!r.edited)delete r.edited;
   $('#save').disabled=true;
-  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));savedPop(wasEdit,r);if(wasEdit)tab('find');else $('#iCa').focus();exportCard(r)}
+  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));cuteSfx(wasEdit?'edit':'save');savedPop(wasEdit,r);if(wasEdit)tab('find');else $('#iCa').focus();exportCard(r)}
   catch(err){$('#formMsg').textContent='บันทึกไม่สำเร็จ ('+(err.code||err.message)+')'}
   $('#save').disabled=false});
 
@@ -640,7 +640,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
 let pendingDel=null;
 function askDel(id){const r=allRows.find(x=>x.id===id);if(!r)return;pendingDel=r;$('#dlgT').textContent=`ลบรายการ ${r.ca?'CA '+r.ca+' ':''}(PEA ${r.peaOld||r.peaNew}, ${thDate(r.date)}) ใช่ไหม?`;$('#dlg').showModal()}
 $('#dlgNo').onclick=()=>$('#dlg').close();
-$('#dlgOk').onclick=async()=>{$('#dlg').close();const r=pendingDel;if(!r)return;try{await del(r.id);lastDel=r;toast('ลบรายการ CA '+r.ca+' แล้ว',true)}catch(e){toast('ลบไม่สำเร็จ ('+e.code+')')}};
+$('#dlgOk').onclick=async()=>{$('#dlg').close();const r=pendingDel;if(!r)return;try{await del(r.id);lastDel=r;cuteSfx('del');toast('ลบรายการ CA '+r.ca+' แล้ว',true)}catch(e){toast('ลบไม่สำเร็จ ('+e.code+')')}};
 let tt;function toast(t,undo){$('#toastT').textContent=t;$('#toastU').hidden=!undo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,7000)}
 $('#toastU').onclick=async()=>{if(!await gate('save'))return;$('#toast').hidden=true;if(lastDel){await put(lastDel);lastDel=null}};
 
@@ -691,6 +691,17 @@ async function exportXlsx(list,name,sum,msgSel){
 }
 $('#expAll').onclick=()=>exportXlsx(sorted(),'งาน'+KN[kind]+'_ทั้งหมด.xlsx',null,'#expMsg');
 
+/* ---------- cute sound effects (Web Audio, no files) ---------- */
+let SFX=null;
+function cuteSfx(kind){try{
+  SFX=SFX||new (window.AudioContext||window.webkitAudioContext)();const ac=SFX;if(ac.state==='suspended')ac.resume();
+  const t0=ac.currentTime+.02,out=ac.createGain();out.gain.value=.22;out.connect(ac.destination);
+  const note=(f,t,d,type='sine',f2)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+t+d);
+    g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(1,t0+t+.012);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g);g.connect(out);o.start(t0+t);o.stop(t0+t+d+.05)};
+  if(kind==='save'){note(1047,0,.16,'triangle');note(1319,.09,.16,'triangle');note(1568,.18,.18,'triangle');note(2093,.28,.35,'sine')}
+  else if(kind==='edit'){note(784,0,.12,'sine',1175);note(1175,.12,.22,'triangle',1568)}
+  else if(kind==='del'){note(880,0,.18,'sine',440);note(523,.17,.26,'triangle',330)}
+}catch(e){}}
 /* ---------- saved popup with mascot ---------- */
 function savedPop(edit,r){
   document.querySelector('.svpop')?.remove();
