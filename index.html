@@ -357,10 +357,10 @@ header{padding-bottom:14px}
     <h2 style="margin:0">สรุปรายเดือน</h2>
     <label class="row" style="margin:0">ปี <select id="rYear" style="width:auto"></select></label>
   </div>
-  <div class="card o" id="fmCard" style="margin:0 0 16px">
-    <h2 style="margin:0 0 4px;font-size:18px">ใบตรวจสอบมิเตอร์ชำรุด (แบบฟอร์ม กฟส.คำชะอี)</h2>
-    <p class="hint" style="margin:0">ส่งออกเป็น PDF หนึ่งหน้าต่อหนึ่งรายการ เลือกเป็นวันหรือทั้งเดือน (ใช้รหัสบันทึกงาน)</p>
-    <div class="row"><select id="fmMode" style="width:auto" aria-label="ช่วงที่ส่งออก"><option value="d">รายวัน</option><option value="w">รายสัปดาห์</option><option value="m">ทั้งเดือน</option></select><input type="date" id="fmDay" style="width:auto" aria-label="วันที่"><input type="month" id="fmMon" style="width:auto" hidden aria-label="เดือน"><button class="btn acc" id="fmGo">ส่งออกใบตรวจสอบ (PDF)</button></div>
+  <div class="card" id="fmCard" style="margin:0 0 16px">
+    <h2 style="margin:0 0 4px;font-size:18px"><span class="o">ใบตรวจสอบมิเตอร์ชำรุด (แบบฟอร์ม กฟส.คำชะอี)</span><span class="i">ใบงานติดตั้งมิเตอร์ (รวมรูปใบงานเป็น PDF)</span></h2>
+    <p class="hint" style="margin:0">ส่งออกเป็น PDF หนึ่งหน้าต่อหนึ่งรายการ เลือกเป็นวัน สัปดาห์ หรือทั้งเดือน (ใช้รหัสบันทึกงาน)</p>
+    <div class="row"><select id="fmMode" style="width:auto" aria-label="ช่วงที่ส่งออก"><option value="d">รายวัน</option><option value="w">รายสัปดาห์</option><option value="m">ทั้งเดือน</option></select><input type="date" id="fmDay" style="width:auto" aria-label="วันที่"><input type="month" id="fmMon" style="width:auto" hidden aria-label="เดือน"><button class="btn acc" id="fmGo"><span class="o">ส่งออกใบตรวจสอบ (PDF)</span><span class="i">ส่งออกใบงานติดตั้ง (PDF)</span></button></div>
     <p class="hint" id="fmMsg" style="margin:6px 0 0"></p>
   </div>
   <div class="rep">
@@ -697,18 +697,19 @@ $('#fmMode').onchange=e=>{const m=e.target.value==='m';$('#fmDay').hidden=m;$('#
 $('#fmGo').onclick=async()=>{
   const msg=$('#fmMsg');const md=$('#fmMode').value,M=md==='m',W=md==='w';const key=M?$('#fmMon').value:$('#fmDay').value;const wk=W&&key?weekOf(key):null;
   if(!key){msg.textContent='เลือก'+(M?'เดือน':'วันที่')+'ก่อน';return}
-  const list=allRows.filter(r=>(r.kind||'replace')==='replace'&&(M?(r.date||'').startsWith(key):W?(r.date>=wk[0]&&r.date<=wk[1]):r.date===key)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));
+  const IK=kind==='install';const list=allRows.filter(r=>(r.kind||'replace')===kind&&(M?(r.date||'').startsWith(key):W?(r.date>=wk[0]&&r.date<=wk[1]):r.date===key)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));
   const lab=M?ymLabel(key):W?wkLabel(wk):thDate(key);
-  if(!list.length){msg.textContent='ไม่มีงานสับเปลี่ยนใน'+(M?'เดือน ':W?'สัปดาห์ ':'วันที่ ')+lab;return}
+  if(!list.length){msg.textContent=(IK?'ไม่มีงานติดตั้งใน':'ไม่มีงานสับเปลี่ยนใน')+(M?'เดือน ':W?'สัปดาห์ ':'วันที่ ')+lab;return}
   if(!await gate('save'))return;
   if(!window.html2canvas||!window.jspdf){msg.textContent='ตัวสร้าง PDF ยังโหลดไม่เสร็จ ลองอีกครั้ง';return}
   const dl=DL;
   if(!dl){msg.textContent='หน้านี้ดาวน์โหลดไฟล์ไม่ได้ในมุมมองนี้ ลองเปิดใน claude.ai บนเบราว์เซอร์';return}
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-12000px;top:0';document.body.appendChild(host);
-  try{await document.fonts.ready;const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});
-    for(let i=0;i<list.length;i++){msg.textContent=`กำลังสร้างใบที่ ${i+1}/${list.length}…`;host.innerHTML=formHtml(list[i]);
-      const c=await html2canvas(host.firstChild,{scale:2,backgroundColor:'#ffffff'});if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297)}
-    await dl.save({filename:'ใบตรวจสอบมิเตอร์ชำรุด_'+lab.replace(/\s+/g,'_')+'.pdf',data:pdf.output('blob')});msg.textContent=`บันทึก PDF แล้ว (${list.length} ใบ)`;
+  try{await document.fonts.ready;const {jsPDF}=window.jspdf;let pdf=null;
+    for(let i=0;i<list.length;i++){msg.textContent=`กำลังสร้างใบที่ ${i+1}/${list.length}…`;host.innerHTML=IK?cardHtml(list[i]):formHtml(list[i]);
+      const c=await html2canvas(host.firstChild,{scale:2,backgroundColor:'#ffffff'});const h=IK?210*c.height/c.width:297,fmt=IK?[210,h]:'a4';
+      const ori=h>=210?'portrait':'landscape';if(!pdf)pdf=new jsPDF({unit:'mm',format:fmt,orientation:ori});else pdf.addPage(fmt,ori);pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,h)}
+    await dl.save({filename:(IK?'ใบงานติดตั้งมิเตอร์_':'ใบตรวจสอบมิเตอร์ชำรุด_')+lab.replace(/\s+/g,'_')+'.pdf',data:pdf.output('blob')});msg.textContent=`บันทึก PDF แล้ว (${list.length} ใบ)`;
   }catch(e){msg.textContent=e?.code==='declined'?'ยกเลิกการดาวน์โหลด':'สร้าง PDF ไม่สำเร็จ ('+(e?.code||e?.message)+')'}
   finally{host.remove()}
 };
