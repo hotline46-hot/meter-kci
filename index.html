@@ -295,7 +295,6 @@ header[data-fest=jay] .fest i{font-weight:700}
 header[data-fest=chula]{background:radial-gradient(800px 360px at 85% -10%,#ff9ec777,transparent 60%),linear-gradient(160deg,#9c2f62,#3f0f2a 78%)}
 header[data-fest=halloween]{background:radial-gradient(800px 360px at 85% -10%,#ff8c1a55,transparent 60%),linear-gradient(160deg,#3b1a4e,#120818 78%)}
 header[data-fest=loy]{background:radial-gradient(700px 320px at 90% -10%,#ffe8a333,transparent 60%),linear-gradient(170deg,#0f1d4a,#060b24 80%)}
-.kpis .kms{padding:0 2px!important;min-height:0!important;height:auto!important;font-size:13px!important;box-shadow:none!important}.kms{appearance:auto;background:transparent;color:inherit;border:0;border-bottom:1px dashed #ffffff88;border-radius:0;padding:0 2px;min-height:0;font:inherit;font-size:13px;opacity:.9;cursor:pointer;max-width:100%;width:auto}.kms option{color:#111}
 @media(max-width:600px){
 header[data-fest] nav{background:linear-gradient(120deg,var(--nv1),var(--nv2));border-top:0;box-shadow:0 -6px 22px #0005}
 header[data-fest] nav::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--nvs)}
@@ -359,7 +358,7 @@ header[data-fest=halloween]{--nv1:#3b1a4e;--nv2:#120818;--nva:#ffb347;--nvs:repe
   <p class="sub">ค้นหาด้วยหมายเลข CA หรือ PEA NO. ได้ทันที บันทึกงานใหม่ และดูสรุปรายเดือน</p>
   <div class="kpis">
     <div><b id="kAll" class="num">0</b><span>รายการทั้งหมด</span></div>
-    <div><b id="kMonth" class="num">0</b><select id="kMonthS" class="kms" aria-label="เลือกเดือนที่จะดู"></select></div>
+    <div><b id="kMonth" class="num">0</b><span id="kMonthL">เดือนนี้</span></div>
     <div><b id="kLast" class="num">–</b><span>บันทึกล่าสุด</span></div>
   </div>
   <div class="status off"><span id="status">กำลังเชื่อมต่อที่เก็บข้อมูล…</span></div>
@@ -509,20 +508,17 @@ function hl(v,q){const s=esc(v);if(!q)return s;const raw=String(v??'');const i=n
   // map normalized index back to raw positions
   let n=0,st=-1,en=-1;for(let k=0;k<raw.length;k++){if(/[\s-]/.test(raw[k]))continue;if(n===i)st=k;n++;if(n===i+q.length){en=k+1;break}}
   if(st<0||en<0)return s;return esc(raw.slice(0,st))+'<mark>'+esc(raw.slice(st,en))+'</mark>'+esc(raw.slice(en))}
-let kMon='';
 function render(){
   const ym=today().slice(0,7);
   $('#kAll').textContent=rows.length.toLocaleString('th-TH');
-  {const ks=$('#kMonthS'),ms=[...new Set(rows.map(r=>(r.date||'').slice(0,7)).filter(x=>/^\d{4}-\d\d$/.test(x)).concat(ym,kMon||ym))].sort().reverse();
-   kMon=kMon||ym;ks.innerHTML=ms.map(m=>`<option value="${m}">${m===ym?'เดือนนี้ ('+THs[+m.slice(5)-1]+')':THs[+m.slice(5)-1]+' '+(+m.slice(0,4)+543)}</option>`).join('');ks.value=kMon;
-   $('#kMonth').textContent=rows.filter(r=>(r.date||'').startsWith(kMon)).length.toLocaleString('th-TH')}
+  $('#kMonth').textContent=rows.filter(r=>(r.date||'').startsWith(ym)).length.toLocaleString('th-TH');
+  $('#kMonthL').textContent='เดือน'+TH[+ym.slice(5)-1];
   const last=sorted()[0];$('#kLast').textContent=last?thDate(last.date):'–';
   // month filter options
   const months=[...new Set(allRows.map(r=>(r.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
   const fm=$('#fMonth'),cur=fm.value;fm.innerHTML='<option value="">ทุกเดือน</option>'+months.map(m=>`<option value="${esc(m)}">${esc(ymLabel(m))}</option>`).join('');fm.value=months.includes(cur)?cur:'';
   renderFind();if(!$('#report').hidden)renderReport();
 }
-$('#kMonthS').addEventListener('change',e=>{kMon=e.target.value;const fm=$('#fMonth');if([...fm.options].some(o=>o.value===kMon))fm.value=kMon;tab('find');render()});
 function renderFind(){
   const q=norm($('#q').value),m=$('#fMonth').value,jb=$('#fJob').value;
   let list=[...allRows].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
