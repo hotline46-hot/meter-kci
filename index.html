@@ -357,15 +357,13 @@ body .form{align-items:end}
 @keyframes lShake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){.logo .marm,.logo .mleg{animation:none}}
 .logo .spin{transform-box:fill-box;transform-origin:50% 50%;animation:pSpin .6s linear infinite}@keyframes pSpin{to{transform:scaleX(-1)}}
+header .kinds{display:grid;margin:14px 0 4px}header .brand{margin-top:6px}
+@media(max-width:480px){header .kinds{margin:10px 0 2px}header .brand{margin-top:4px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="kinds" role="group" aria-label="ประเภทงาน">
-    <button data-k="install" aria-pressed="false"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="4"/><path d="M12 8v6M9 11h6"/></svg></span><span class="kx">งานติดตั้งมิเตอร์<small>ติดตั้งใหม่ · เพิ่มขนาด · ย้ายจุด · ชั่วคราว · ชั่วคราว→ถาวร · เลิกใช้ไฟ</small></span></button>
-    <button data-k="replace" aria-pressed="true"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg></span><span class="kx">งานสับเปลี่ยนมิเตอร์ชำรุด<small>เปลี่ยนมิเตอร์เก่าที่ชำรุด</small></span></button>
-  </div>
   <div class="brand"><svg class="logo li" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
 <g class="mleg ml"><path d="M46 102 v14" fill="none" stroke="#3b1a5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="42" cy="118" rx="9" ry="5.5" fill="#f28c00" stroke="#3b1a3.5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mleg mr"><path d="M74 102 v14" fill="none" stroke="#3b1a5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="78" cy="118" rx="9" ry="5.5" fill="#f28c00" stroke="#3b1a3.5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="marm al"><path d="M26 76 q-14 5 -18 -10" fill="none" stroke="#3b1a5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="64" r="6.5" fill="#fffaf0" stroke="#3b1a3.5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="marm ar"><path d="M94 76 q14 5 18 -10" fill="none" stroke="#3b1a5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="113" cy="64" r="6.5" fill="#fffaf0" stroke="#3b1a3.5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="24" y="26" width="72" height="84" rx="20" fill="#fffaf0" stroke="#3b1a5e" stroke-width="5"/>
 <path d="M28 32 q32-34 64 0 z" fill="#f28c00" stroke="#3b1a5e" stroke-width="4" stroke-linejoin="round"/>
@@ -395,6 +393,10 @@ body .form{align-items:end}
     <div><b id="kLast" class="num">–</b><span>บันทึกล่าสุด</span></div>
   </div>
   <div class="status off"><span id="status">กำลังเชื่อมต่อที่เก็บข้อมูล…</span></div>
+  <div class="kinds" role="group" aria-label="ประเภทงาน">
+    <button data-k="install" aria-pressed="false"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="4"/><path d="M12 8v6M9 11h6"/></svg></span><span class="kx">งานติดตั้งมิเตอร์<small>ติดตั้งใหม่ · เพิ่มขนาด · ย้ายจุด · ชั่วคราว · ชั่วคราว→ถาวร · เลิกใช้ไฟ</small></span></button>
+    <button data-k="replace" aria-pressed="true"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg></span><span class="kx">งานสับเปลี่ยนมิเตอร์ชำรุด<small>เปลี่ยนมิเตอร์เก่าที่ชำรุด</small></span></button>
+  </div>
   <nav role="tablist">
     <button role="tab" data-t="find" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="lf">ค้นหา</span><span class="ls">ค้นหา</span></button>
     <button role="tab" data-t="add" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span class="lf">บันทึกรายการ</span><span class="ls">บันทึก</span></button>
