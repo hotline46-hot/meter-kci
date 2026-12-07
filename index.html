@@ -322,7 +322,7 @@ header[data-fest=halloween]{--nv1:#3b1a4e;--nv2:#120818;--nva:#ffb347;--nvs:repe
 @media(max-width:480px){
 body .form{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px}
 body .form>*{grid-column:span 1!important}
-body .form>.full,body .form>.geo,body .form label:has(.tp),body .form label:has(#iJob),body .form label:has(#iCause),body .form label:has(#iDate),body .form label:has(#iBy),body .form label:has(#iNote),body .form>.warn,body .form>.row{grid-column:1/-1!important}
+body .form>.full,body .form>.geo,body .form label:has(.tp),body .form label:has(#iBy),body .form label:has(#iNote),body .form>.warn,body .form>.row{grid-column:1/-1!important}
 body .form label.am,body .form label.pv{display:none!important}
 body.ki .form label:has(#iUOld),body:not(.ki) .form label:has(#iUOld){order:3}
 body.ki .form label:has(#iUNew),body:not(.ki) .form label:has(#iUNew){order:6}
@@ -367,6 +367,7 @@ header .brand h1{color:#fff;text-shadow:0 2px 0 #00000040,0 0 18px #ffd35c55;pos
 header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;height:4px;border-radius:4px;background:linear-gradient(90deg,#ffd35c,#f28c00)}
 @media(prefers-reduced-motion:reduce){header .hbolt{animation:none}header .hspark{display:none}}
 @media(max-width:480px){header .hdeco{width:62%;top:-4px;opacity:.6}header .brand h1{font-size:25px}header .brand h1::after{width:48px;height:3px}}
+@media(max-width:480px){body .form label:has(#iJob),body .form label:has(#iCause),body .form label:has(#iDate){grid-column:auto!important;min-width:0}body .form #iJob,body .form #iCause{min-width:0;width:100%;text-overflow:ellipsis}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
