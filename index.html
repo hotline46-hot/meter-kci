@@ -337,6 +337,14 @@ body .form .geor{display:flex!important;gap:8px;align-items:stretch}body .form .
 body .form #iNote{min-height:46px;height:46px}
 body .form{align-items:end}
 }
+/* mascot: bigger + cute motion */
+.brand .logo{width:92px!important;height:92px!important;border-radius:24px!important;transform-origin:50% 90%;animation:mBob 3.2s ease-in-out infinite;cursor:pointer}
+.brand .facc{width:62px;height:62px;left:-12px;top:-30px;transform-origin:50% 140%;animation:mBob 3.2s ease-in-out infinite}
+@keyframes mBob{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-6px) rotate(-4deg)}40%{transform:translateY(0) rotate(0)}55%{transform:translateY(-3px) rotate(3deg)}70%{transform:translateY(0) rotate(0)}}
+.brand .logo.hop{animation:mHop .6s ease}
+@keyframes mHop{0%{transform:scale(1)}25%{transform:scale(1.12,.88)}50%{transform:translateY(-14px) scale(.95,1.06)}75%{transform:scale(1.05,.95)}100%{transform:scale(1)}}
+@media(max-width:600px){.brand .logo{width:66px!important;height:66px!important;border-radius:18px!important}.brand .facc{width:46px;height:46px;left:-10px;top:-23px}}
+@media(prefers-reduced-motion:reduce){.brand .logo,.brand .facc{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -940,6 +948,7 @@ connect();
   if(br&&T.tag){var t=document.createElement('div');t.className='ftag';t.textContent=T.tag;br.parentNode.insertBefore(t,br.nextSibling)}
 })();
 </script>
+<script>document.querySelectorAll('.brand .logo').forEach(l=>l.addEventListener('click',()=>{l.classList.remove('hop');void l.getBBox();l.classList.add('hop');setTimeout(()=>l.classList.remove('hop'),650)}));</script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const chk=()=>r.update().catch(()=>{});setInterval(chk,5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}).catch(()=>{})}</script>
 </body>
 </html>
