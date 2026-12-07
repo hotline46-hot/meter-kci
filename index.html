@@ -386,6 +386,9 @@ header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;
 .photo .px{position:absolute;left:66px;top:-8px;width:26px;height:26px;border-radius:50%;border:0;background:#b3261e;color:#fff;font-size:13px;cursor:pointer}
 .pth{display:inline-block;vertical-align:middle;margin-right:6px}.pth img{width:48px;height:48px;border-radius:10px;object-fit:cover;border:2px solid #e4e0ec;display:block}
 @media(prefers-color-scheme:dark){.photo .pb{background:#2a1f3a;color:#d9c6f5;border-color:#6b4f93}}
+.stack td.act{padding-inline-start:0!important;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding-top:10px}
+.stack td.act::before{display:none}
+.stack td.act .pth{flex-basis:100%;display:flex;justify-content:center;margin:0}.stack td.act .pth img{width:96px;height:96px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
