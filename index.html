@@ -654,7 +654,8 @@ const LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEB
 const thd=v=>String(v??'').replace(/[0-9]/g,c=>'๐๑๒๓๔๕๖๗๘๙'[c]);
 const FC=[['ขดลวดทองแดงไหม้ เนื่องจากใช้ไฟเกินพิกัด',''],['ฝาครอบแตก','ไม่หมุน'],['หมุนถอยหลัง','หมุนติดขัด'],['ตราตะกั่วของมิเตอร์ชำรุด','ช็อตไหม้'],['ตามวาระ','อื่นๆ']];
 function formHtml(r){
-  const d=(v,w,a)=>`<span class="d" style="width:${w}px${a?';text-align:'+a:''}">${esc(v??'')||'&nbsp;'}</span>`;
+  const tw=v=>{let n=0;for(const ch of String(v??''))n+=/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(ch)?0:/[A-Z0-9()]/.test(ch)?1.05:/[a-z .,]/.test(ch)?0.8:1;return n*8.6};
+  const d=(v,w,a)=>{const need=tw(v),fs=need>w-6?Math.max(8.5,14*(w-6)/need):0;return `<span class="d" style="width:${w}px${a?';text-align:'+a:''}${fs?';font-size:'+fs.toFixed(1)+'px':''}">${esc(v??'')||'&nbsp;'}</span>`};
   const [y,m,dd]=(r.date||'').split('-');const day=dd?String(+dd):'',mon=m?TH[+m-1]:'',be=y?String(+y+543):'';
   const nm=(r.fname||'').trim().replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/,'');const sp=nm.indexOf(' ');const first=sp>0?nm.slice(0,sp):nm,last=sp>0?nm.slice(sp+1).trim():'';
   const vil=r.village||'';const moo=(vil.match(/(?:ม\.|หมู่(?:ที่)?)\s*(\d+)/)||[])[1]||'';const hn=(vil.match(/^\s*(\d+(?:\/\d+)?)(?!\d)/)||[])[1]||'';
@@ -663,7 +664,7 @@ function formHtml(r){
   const ck=FC.map(([a,b],i)=>`<div><span>(<b>${tick(a)}</b>) ${a}</span></div><div>${i===0?`PEA(ใหม่) ${d(r.peaNew,190)}`:`<span>(<b>${tick(b)}</b>) ${b}${b==='อื่นๆ'?' '+d(other.trim(),150,'left'):''}</span>${i===1?` &nbsp; หน่วย ${d(r.unitNew,110)}`:''}`}</div>`).join('');
   return `<div class="fp"><img class="lg" src="${LOGO}" alt=""><h1 style="text-decoration:none">การไฟฟ้าส่วนภูมิภาค สาขาอำเภอคำชะอี</h1>
   <p class="in">ตามที่เจ้าหน้าที่ การไฟฟ้าฯได้ตรวจสอบมิเตอร์เมื่อวันที่${d(day,60)}เดือน${d(mon,110)}พ.ศ.${d(be,70)}</p>
-  <p>และตรวจสอบพบมิเตอร์หมายเลขผู้ใช้ไฟ${d(r.ca,135)}ชื่อ${d(first,125)}สกุล${d(last,130)}</p>
+  <p>และตรวจสอบพบมิเตอร์หมายเลขผู้ใช้ไฟ${d(r.ca,135)}${!last||tw(first)>119||tw(last)>124?`ชื่อ${d(nm,288)}`:`ชื่อ${d(first,125)}สกุล${d(last,130)}`}</p>
   <p>บ้านเลขที่${d(hn,70)}หมู่${d(moo,50)}ตำบล${d(r.tambon,120)}อำเภอ${d(r.amphoe||'คำชะอี',90)}จังหวัด${d(r.province||'มุกดาหาร',100)}</p>
   <p>PEA${d(r.peaOld,165)}หมายเลขเครื่อง${d('',100)}ขนาด${d(r.typeOld,80)}แอมป์${d(((r.phaseOld||'').match(/(\d)P/)||[])[1]||'',60)}เฟส${d(((r.phaseOld||'').match(/(\d)W/)||[])[1]||'',40)}สาย</p>
   <p>${d('',50)}โวลท์ ผู้ผลิต${d('',130)}ตัวเลขที่อ่านได้${d(r.unitOld,130)}ลักษณะการชำรุด ดังนี้</p>
@@ -677,7 +678,7 @@ function formHtml(r){
   <p>ติดต่อที่สำนักงานการไฟฟ้าส่วนภูมิภาค สาขาอำเภอคำชะอี</p>
   <p class="in">ในวันที่${d(day,60)}เดือน${d(mon,110)}พ.ศ.${d(be,70)}</p>
   <div class="sg"><div>(ลงชื่อ)${d('',160)}ผู้ใช้ไฟ</div><div>(ลงชื่อ)${d('',160)}ผู้ตรวจสอบ</div>
-  <div>&nbsp; &nbsp; &nbsp; (${d(r.fname,170)})</div><div>&nbsp; &nbsp; &nbsp; (${d('',170)})</div>
+  <div style="padding-left:6px">(${(()=>{const v=r.fname||'',w=250,need=tw(v);if(need<=w-6)return d(v,w);const fs=Math.max(11,14*(w-6)/need);const two=fs===11&&need*11/14>w-6;return `<span class="d" style="width:${w}px;font-size:${fs.toFixed(1)}px${two?';white-space:normal;line-height:14px;vertical-align:middle':''}">${esc(v)}</span>`})()})</div><div>&nbsp; &nbsp; &nbsp; (${d('',170)})</div>
   <div>(ลงชื่อ)${d('',160)}พยาน</div><div>(ลงชื่อ)${d('',160)}พยาน</div>
   <div>&nbsp; &nbsp; &nbsp; (${d('',170)})</div><div>&nbsp; &nbsp; &nbsp; (${d('',170)})</div></div>
   <div class="sg" style="padding-left:0;margin-top:2px"><div>เรียน &nbsp; ผจก.กฟส.คช.</div><div>เรียน &nbsp; ผจก.กฟส.คช.</div>
