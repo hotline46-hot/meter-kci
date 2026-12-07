@@ -471,7 +471,7 @@ function renderFind(){
 let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{shown=50;renderFind()},120)});
 $('#fMonth').onchange=()=>{shown=50;renderFind()};$('#fJob').onchange=()=>{shown=50;renderFind()};
 $('#more').onclick=()=>{shown+=100;renderFind()};
-$('#tbl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)startEdit(b.dataset.e);if(b.dataset.c){const rr=allRows.find(x=>x.id===b.dataset.c);if(rr&&await gate('export'))exportCard(rr)}if(b.dataset.d&&await gate())askDel(b.dataset.d)});
+$('#tbl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)startEdit(b.dataset.e);if(b.dataset.c){const rr=allRows.find(x=>x.id===b.dataset.c);if(rr)exportCard(rr)}if(b.dataset.d&&await gate())askDel(b.dataset.d)});
 
 
 const F={fname:'#iFn',village:'#iVil',tambon:'#iTb',geo:'#iGeo',job:'#iJob',pos:'#iPos',line:'#iLine',ca:'#iCa',date:'#iDate',peaOld:'#iOld',typeOld:'#iTOld',phaseOld:'#iPOld',unitOld:'#iUOld',peaNew:'#iNew',typeNew:'#iTNew',phaseNew:'#iPNew',unitNew:'#iUNew',cause:'#iCause',by:'#iBy',note:'#iNote'};
