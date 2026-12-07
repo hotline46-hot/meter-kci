@@ -360,7 +360,7 @@ header{padding-bottom:14px}
   <div class="card o" id="fmCard" style="margin:0 0 16px">
     <h2 style="margin:0 0 4px;font-size:18px">ใบตรวจสอบมิเตอร์ชำรุด (แบบฟอร์ม กฟส.คำชะอี)</h2>
     <p class="hint" style="margin:0">ส่งออกเป็น PDF หนึ่งหน้าต่อหนึ่งรายการ เลือกเป็นวันหรือทั้งเดือน (ใช้รหัสบันทึกงาน)</p>
-    <div class="row"><select id="fmMode" style="width:auto" aria-label="ช่วงที่ส่งออก"><option value="d">รายวัน</option><option value="m">ทั้งเดือน</option></select><input type="date" id="fmDay" style="width:auto" aria-label="วันที่"><input type="month" id="fmMon" style="width:auto" hidden aria-label="เดือน"><button class="btn acc" id="fmGo">ส่งออกใบตรวจสอบ (PDF)</button></div>
+    <div class="row"><select id="fmMode" style="width:auto" aria-label="ช่วงที่ส่งออก"><option value="d">รายวัน</option><option value="w">รายสัปดาห์</option><option value="m">ทั้งเดือน</option></select><input type="date" id="fmDay" style="width:auto" aria-label="วันที่"><input type="month" id="fmMon" style="width:auto" hidden aria-label="เดือน"><button class="btn acc" id="fmGo">ส่งออกใบตรวจสอบ (PDF)</button></div>
     <p class="hint" id="fmMsg" style="margin:6px 0 0"></p>
   </div>
   <div class="rep">
@@ -689,13 +689,17 @@ function formHtml(r){
   <div>......../......../........</div><div>......../......../........</div><div>......../......../........</div></div></div>`;
 }
 (()=>{const t=today();$('#fmDay').value=t;$('#fmMon').value=t.slice(0,7)})();
-$('#fmMode').onchange=e=>{const m=e.target.value==='m';$('#fmDay').hidden=m;$('#fmMon').hidden=!m};
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function weekOf(key){const d=new Date(key+'T00:00:00');const s=new Date(d);s.setDate(d.getDate()-((d.getDay()+6)%7));const e=new Date(s);e.setDate(s.getDate()+6);return [ymd(s),ymd(e)]}
+const wkLabel=([a,b])=>{const[ya,ma,da]=a.split('-'),[yb,mb,db]=b.split('-');return ma===mb?(+da)+'–'+(+db)+' '+THs[+mb-1]+' '+(+yb+543):(+da)+' '+THs[+ma-1]+(ya!==yb?' '+(+ya+543):'')+' – '+(+db)+' '+THs[+mb-1]+' '+(+yb+543)};
+function fmHint(){const w=$('#fmMode').value==='w'&&$('#fmDay').value;$('#fmMsg').textContent=w?'สัปดาห์ จันทร์–อาทิตย์: '+wkLabel(weekOf($('#fmDay').value)):''}
+$('#fmMode').onchange=e=>{const m=e.target.value==='m';$('#fmDay').hidden=m;$('#fmMon').hidden=!m;fmHint()};$('#fmDay').addEventListener('change',fmHint);
 $('#fmGo').onclick=async()=>{
-  const msg=$('#fmMsg');const M=$('#fmMode').value==='m';const key=M?$('#fmMon').value:$('#fmDay').value;
+  const msg=$('#fmMsg');const md=$('#fmMode').value,M=md==='m',W=md==='w';const key=M?$('#fmMon').value:$('#fmDay').value;const wk=W&&key?weekOf(key):null;
   if(!key){msg.textContent='เลือก'+(M?'เดือน':'วันที่')+'ก่อน';return}
-  const list=allRows.filter(r=>(r.kind||'replace')==='replace'&&(M?(r.date||'').startsWith(key):r.date===key)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));
-  const lab=M?ymLabel(key):thDate(key);
-  if(!list.length){msg.textContent='ไม่มีงานสับเปลี่ยนใน'+(M?'เดือน ':'วันที่ ')+lab;return}
+  const list=allRows.filter(r=>(r.kind||'replace')==='replace'&&(M?(r.date||'').startsWith(key):W?(r.date>=wk[0]&&r.date<=wk[1]):r.date===key)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));
+  const lab=M?ymLabel(key):W?wkLabel(wk):thDate(key);
+  if(!list.length){msg.textContent='ไม่มีงานสับเปลี่ยนใน'+(M?'เดือน ':W?'สัปดาห์ ':'วันที่ ')+lab;return}
   if(!await gate('save'))return;
   if(!window.html2canvas||!window.jspdf){msg.textContent='ตัวสร้าง PDF ยังโหลดไม่เสร็จ ลองอีกครั้ง';return}
   const dl=DL;
