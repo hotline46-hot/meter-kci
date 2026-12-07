@@ -217,7 +217,7 @@ dialog{border-radius:22px}
 #add .form{padding:16px;border-radius:18px}
 .form .btn.pri{min-width:0}
 nav{background:color-mix(in srgb,var(--surf) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -4px 20px #3b1a5e14}
-nav button[aria-selected=true]{background:light-dark(#efe6f8,#2a2238)}
+nav button[aria-selected=true]{background:light-dark(#efe6f8,#2a2238);color:light-dark(#3b1a5e,#d9c2f5)}
 }
 /* ---- modern header ---- */
 header{background:radial-gradient(900px 380px at 88% -10%,#7b3fc4aa,transparent 60%),radial-gradient(600px 300px at -5% 110%,#f2a93b33,transparent 60%),linear-gradient(160deg,#4a2275,#2c1247 70%);position:relative;padding-bottom:18px}
@@ -296,6 +296,30 @@ header[data-fest=chula]{background:radial-gradient(800px 360px at 85% -10%,#ff9e
 header[data-fest=halloween]{background:radial-gradient(800px 360px at 85% -10%,#ff8c1a55,transparent 60%),linear-gradient(160deg,#3b1a4e,#120818 78%)}
 header[data-fest=loy]{background:radial-gradient(700px 320px at 90% -10%,#ffe8a333,transparent 60%),linear-gradient(170deg,#0f1d4a,#060b24 80%)}
 .kpis .kms{padding:0 2px!important;min-height:0!important;height:auto!important;font-size:13px!important;box-shadow:none!important}.kms{appearance:auto;background:transparent;color:inherit;border:0;border-bottom:1px dashed #ffffff88;border-radius:0;padding:0 2px;min-height:0;font:inherit;font-size:13px;opacity:.9;cursor:pointer;max-width:100%;width:auto}.kms option{color:#111}
+@media(max-width:600px){
+header[data-fest] nav{background:linear-gradient(120deg,var(--nv1),var(--nv2));border-top:0;box-shadow:0 -6px 22px #0005}
+header[data-fest] nav::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--nvs)}
+header[data-fest] nav button{color:#ffffffcc}
+header[data-fest] nav button[aria-selected=true]{background:#ffffff26;color:var(--nva);box-shadow:inset 0 0 0 1px #ffffff33}
+}
+header[data-fest=xmas]{--nv1:#0f4d32;--nv2:#4a1020;--nva:#ffd84d;--nvs:repeating-linear-gradient(90deg,#d42a2a 0 14px,#fff 14px 28px,#1f8a4c 28px 42px,#fff 42px 56px)}
+header[data-fest=newyear]{--nv1:#1b2a5e;--nv2:#0b1033;--nva:#ffcc33;--nvs:linear-gradient(90deg,#ff5a5a,#ffd84d,#4dff88,#4dc3ff,#ff7ad9)}
+header[data-fest=cny]{--nv1:#b3121f;--nv2:#5e0710;--nva:#ffd24d;--nvs:repeating-linear-gradient(90deg,#ffd24d 0 10px,#b3121f 10px 20px)}
+header[data-fest=valentine]{--nv1:#a8326e;--nv2:#4a1840;--nva:#ffc2dc;--nvs:linear-gradient(90deg,#ff4f8b,#ffb3d1,#ff4f8b)}
+header[data-fest=songkran]{--nv1:#0e7fa8;--nv2:#123f73;--nva:#bff3ff;--nvs:linear-gradient(90deg,#7fe3ff,#ff8fc7,#7fe3ff)}
+header[data-fest=mother]{--nv1:#1f5fae;--nv2:#163266;--nva:#cfe6ff;--nvs:linear-gradient(90deg,#8ec5ff,#fff,#8ec5ff)}
+header[data-fest=father]{--nv1:#8a6a00;--nv2:#3e2c00;--nva:#fff0a0;--nvs:linear-gradient(90deg,#ffe066,#fff6c4,#ffe066)}
+header[data-fest=loy]{--nv1:#0f1d4a;--nv2:#060b24;--nva:#ffe8a3;--nvs:linear-gradient(90deg,#ffe8a3,#fff6cc,#ffe8a3)}
+header[data-fest=kids]{--nv1:#2a7de1;--nv2:#5b2bb5;--nva:#ffd84d;--nvs:linear-gradient(90deg,#ff5a5a,#ffd84d,#4dff88,#4dc3ff,#ff7ad9)}
+header[data-fest=teacher]{--nv1:#a8541a;--nv2:#4a2208;--nva:#ffd27a;--nvs:linear-gradient(90deg,#ffb347,#ffe0a3,#ffb347)}
+header[data-fest=buddha]{--nv1:#8a4b0f;--nv2:#3a1c04;--nva:#ffe2a0;--nvs:linear-gradient(90deg,#ffd27a,#fff2c9,#ffd27a)}
+header[data-fest=labour]{--nv1:#5b3a8c;--nv2:#24113f;--nva:#ffc400;--nvs:repeating-linear-gradient(135deg,#ffc400 0 10px,#222 10px 20px)}
+header[data-fest=queen]{--nv1:#6a3fb5;--nv2:#2d1460;--nva:#e6d2ff;--nvs:linear-gradient(90deg,#c9a2ff,#f3e8ff,#c9a2ff)}
+header[data-fest=king]{--nv1:#a07800;--nv2:#4a3600;--nva:#fff0a0;--nvs:linear-gradient(90deg,#ffe066,#fff6c4,#ffe066)}
+header[data-fest=moon]{--nv1:#3a1033;--nv2:#120a2a;--nva:#ffe8a3;--nvs:linear-gradient(90deg,#ff5a5a,#ffe8a3,#ff5a5a)}
+header[data-fest=jay]{--nv1:#d4a600;--nv2:#7a5200;--nva:#fff59d;--nvs:repeating-linear-gradient(90deg,#ffeb3b 0 12px,#e53935 12px 24px)}
+header[data-fest=chula]{--nv1:#9c2f62;--nv2:#3f0f2a;--nva:#ffd0e0;--nvs:linear-gradient(90deg,#ff9ec7,#ffe3ee,#ff9ec7)}
+header[data-fest=halloween]{--nv1:#3b1a4e;--nv2:#120818;--nva:#ffb347;--nvs:repeating-linear-gradient(90deg,#ff8c1a 0 12px,#2b1840 12px 24px)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
