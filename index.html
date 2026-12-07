@@ -521,6 +521,7 @@ function render(){
 }
 function renderFind(){
   const q=norm($('#q').value),m=$('#fMonth').value,jb=$('#fJob').value;
+  {const cm=today().slice(0,7),km=m||cm;$('#kMonth').textContent=rows.filter(r=>(r.date||'').startsWith(km)).length.toLocaleString('th-TH');$('#kMonthL').textContent=km===cm?'เดือน'+TH[+km.slice(5)-1]:ymLabel(km)}
   let list=[...allRows].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
   if(jb==='replace'||jb==='install')list=list.filter(r=>(r.kind||'replace')===jb);else if(jb)list=list.filter(r=>r.job===jb);
   if(m)list=list.filter(r=>(r.date||'').startsWith(m));
