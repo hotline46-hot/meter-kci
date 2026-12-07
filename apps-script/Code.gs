@@ -15,7 +15,8 @@ const COLS = [
   ['cause','สาเหตุชำรุด'],['by','ผู้ปฏิบัติงาน'],['note','หมายเหตุ'],['lat','Lat'],['lng','Long'],
   ['at','บันทึกเมื่อ'],['edited','แก้ไขล่าสุด'],
   ['phaseOld','เฟส/สาย เก่า'],['phaseNew','เฟส/สาย ใหม่'],
-  ['pos','จุดติดตั้ง'],['line','เฟสที่ต่อ']
+  ['pos','จุดติดตั้ง'],['line','เฟสที่ต่อ'],
+  ['photo','รูปมิเตอร์ (Drive ID)']
 ];
 const KIND_TH = {replace:'สับเปลี่ยนมิเตอร์ชำรุด', install:'ติดตั้งมิเตอร์'};
 
@@ -38,6 +39,8 @@ function sheet_() {
     sh.setColumnWidths(1, COLS.length, 120);
   }
   if (sh.getMaxColumns() < COLS.length) sh.insertColumnsAfter(sh.getMaxColumns(), COLS.length - sh.getMaxColumns());
+  const head = sh.getRange(1, 1, 1, COLS.length).getValues()[0];   // add headers for newly added columns
+  COLS.forEach((c, i) => { if (!head[i]) sh.getRange(1, i + 1).setValue(c[1]).setFontWeight('bold').setBackground('#ece3f7'); });
   return sh;
 }
 
@@ -82,6 +85,24 @@ function codeOk_(kind, code) {
   return 'bad';
 }
 
+// saves a meter photo (data URL) to Drive, viewable by link; returns the file id
+function savePhoto_(dataUrl, r) {
+  const m = String(dataUrl || '').match(/^data:(image\/[\w+.-]+);base64,(.+)$/);
+  if (!m) return '';
+  const p = PropertiesService.getScriptProperties();
+  let folder = null;
+  const fid = p.getProperty('PHOTO_FOLDER');
+  if (fid) { try { folder = DriveApp.getFolderById(fid); } catch (_) { folder = null; } }
+  if (!folder) { folder = DriveApp.createFolder('METER KCE รูปมิเตอร์'); p.setProperty('PHOTO_FOLDER', folder.getId()); }
+  const name = (r.date || '') + '_' + (r.peaOld || r.peaNew || r.ca || r.id) + '.jpg';
+  const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return file.getId();
+}
+
+// run once from the editor to grant Drive permission
+function authorizeDrive() { DriveApp.getRootFolder(); }
+
 // returns the duplicated meter number if another record has the same PEA NO. on the same date, else ''
 function dupOf_(r) {
   const nz = v => String(v == null ? '' : v).replace(/\s+/g, '').toUpperCase();
@@ -114,13 +135,15 @@ function doPost(e) {
         const d = dupOf_(b.rec);
         if (d) return out_({ok: false, error: 'dup:' + d});
       }
+      let photo = '';
+      if (b.action === 'put' && b.rec && b.photo) { try { photo = savePhoto_(b.photo, b.rec); } catch (err) { photo = ''; } if (photo) b.rec.photo = photo; }
       recs.forEach(r => {
         if (!r || !r.id) return;
         const i = ids.indexOf(String(r.id));
         if (i >= 0) sh.getRange(i + 2, 1, 1, COLS.length).setNumberFormat('@').setValues([toRow_(r)]);
         else { sh.getRange(sh.getLastRow() + 1, 1, 1, COLS.length).setNumberFormat('@').setValues([toRow_(r)]); ids.push(String(r.id)); }
       });
-      return out_({ok: true});
+      return out_(photo ? {ok: true, photo: photo} : {ok: true});
     }
     if (b.action === 'del') {
       const i = ids.indexOf(String(b.id));
