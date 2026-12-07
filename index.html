@@ -319,6 +319,15 @@ header[data-fest=moon]{--nv1:#3a1033;--nv2:#120a2a;--nva:#ffe8a3;--nvs:linear-gr
 header[data-fest=jay]{--nv1:#d4a600;--nv2:#7a5200;--nva:#fff59d;--nvs:repeating-linear-gradient(90deg,#ffeb3b 0 12px,#e53935 12px 24px)}
 header[data-fest=chula]{--nv1:#9c2f62;--nv2:#3f0f2a;--nva:#ffd0e0;--nvs:linear-gradient(90deg,#ff9ec7,#ffe3ee,#ff9ec7)}
 header[data-fest=halloween]{--nv1:#3b1a4e;--nv2:#120818;--nva:#ffb347;--nvs:repeating-linear-gradient(90deg,#ff8c1a 0 12px,#2b1840 12px 24px)}
+@media(max-width:480px){
+body .form{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px}
+body .form>*{grid-column:span 1!important}
+body .form>.full,body .form>.geo,body .form label:has(.tp),body .form label:has(#iJob),body .form label:has(#iCause),body .form label:has(#iDate),body .form label:has(#iBy),body .form label:has(#iNote),body .form>.warn,body .form>.row{grid-column:1/-1!important}
+body .form label.am,body .form label.pv{display:none!important}
+body.ki .form label:has(#iUOld),body:not(.ki) .form label:has(#iUOld){order:3}
+body.ki .form label:has(#iUNew),body:not(.ki) .form label:has(#iUNew){order:6}
+body .form label{font-size:14px}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
