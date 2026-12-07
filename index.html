@@ -127,6 +127,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .pg h1{font-size:22px;margin:0;color:#3b1a5e;line-height:1.3}.pg h3{font-size:15px;margin:18px 0 6px;color:#3b1a5e}
 .pg table{width:100%;border-collapse:collapse;font-size:11.5px}.pg th,.pg td{border:1px solid #bbb;padding:4px 6px;text-align:left}.pg th{background:#efe9f6}
 .pg td.n,.pg th.n{text-align:right}.pg td:nth-child(2){white-space:nowrap}.pg .ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11px;color:#666;border-top:1px solid #ddd;padding-top:6px}
+.pg .lh{display:flex;align-items:center;gap:14px;padding-bottom:12px;margin-bottom:16px;border-bottom:3px solid #5b2a86;box-shadow:0 2px 0 #f2a93b}.pg .lh img{width:72px;height:72px;object-fit:contain}.pg .lt{display:flex;flex-direction:column;line-height:1.35}.pg .lt b{font-size:19px;color:#5b2a86}.pg .lt span{font-size:12px;color:#444;letter-spacing:.02em}.pg .lr{margin-left:auto;text-align:right;font-size:11.5px;color:#555}.pg .fl{display:inline-flex;align-items:center;gap:6px}.pg .fl img{width:16px;height:16px}
 .pg .kp{display:flex;gap:40px;margin-top:14px}.pg .kp b{display:block;font-size:30px;color:#3b1a5e;line-height:1.1}
 .pg .sig{display:flex;justify-content:space-around;margin-top:36px;text-align:center}.pg .sig div{width:220px}
 .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px;max-width:720px}
@@ -652,7 +653,7 @@ async function exportPdf(ym,scope,msgSel){
     sum=`<h3>สรุปแยกตามสาเหตุ</h3>${twoCol('สาเหตุ',cnt(R,r=>r.cause,'ไม่ระบุ'))}<h3>มิเตอร์ใหม่แยกตามขนาด</h3>${twoCol('ขนาดมิเตอร์',cnt(R,r=>r.typeNew,'ไม่ระบุ'))}`}
   else{kp=`<div><b>${I.length}</b>รายการงาน</div><div><b>${pI}</b>เดือนก่อน (${dtxt(I.length,pI)})</div>`;
     sum=`<h3>สรุปแยกตามประเภทงาน</h3>${twoCol('ประเภทงาน',cnt(I,r=>r.job,'ไม่ระบุ'))}<h3>มิเตอร์ที่ติดตั้งแยกตามขนาด</h3>${twoCol('ขนาดมิเตอร์',cnt(I,r=>r.typeNew,'ไม่ระบุ'))}`}
-  const first=`<h1>${esc(title)}</h1><div style="color:#555">พิมพ์เมื่อ ${esc(printed)}</div><div class="kp">${kp}</div>${sum}`;
+  const first=`<div class="lh"><img src="${LOGO}" alt=""><div class="lt"><b>การไฟฟ้าส่วนภูมิภาค</b><span>PROVINCIAL ELECTRICITY AUTHORITY</span><span>กฟส.คำชะอี จ.มุกดาหาร</span></div><div class="lr">พิมพ์เมื่อ<br>${esc(printed)}</div></div><h1>${esc(title)}</h1><div class="kp">${kp}</div>${sum}`;
   const secs=[];if(scope!=='install')secs.push({lt:'รายการสับเปลี่ยนมิเตอร์ชำรุด',DH:DHR,rows:R,fn:rowR});if(scope!=='replace')secs.push({lt:'รายการงานติดตั้ง',DH:DHI,rows:I,fn:rowI});
   const signs=`<div class="sig"><div>ลงชื่อ ..................................<br>ผู้รายงาน<br>วันที่ ........./........./.........</div><div>ลงชื่อ ..................................<br>ผู้ตรวจสอบ<br>วันที่ ........./........./.........</div></div>`;
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-12000px;top:0';document.body.appendChild(host);
@@ -679,7 +680,7 @@ async function exportPdf(ym,scope,msgSel){
     }
     addHtml(signs);flush();
     for(let p=0;p<pages.length;p++){
-      host.innerHTML=`<div class="pg">${pages[p]}<div class="ft"><span>${esc(title)}</span><span>หน้า ${p+1}/${pages.length}</span></div></div>`;
+      host.innerHTML=`<div class="pg">${pages[p]}<div class="ft"><span class="fl"><img src="${LOGO}" alt="">${esc(title)}</span><span>หน้า ${p+1}/${pages.length}</span></div></div>`;
       const c=await html2canvas(host.firstChild,{scale:2,backgroundColor:'#ffffff'});
       if(p)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);
       msg.textContent=`กำลังสร้าง PDF หน้า ${p+1}/${pages.length}…`;
