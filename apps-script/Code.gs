@@ -37,6 +37,7 @@ function sheet_() {
     sh.getRange(1, 1, sh.getMaxRows(), COLS.length).setNumberFormat('@'); // keep leading zeros in CA/PEA
     sh.setColumnWidths(1, COLS.length, 120);
   }
+  if (sh.getMaxColumns() < COLS.length) sh.insertColumnsAfter(sh.getMaxColumns(), COLS.length - sh.getMaxColumns());
   return sh;
 }
 
