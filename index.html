@@ -394,7 +394,7 @@ let db=null,col=null,mode='local';let shown=50;let editId=null;let selMonth=null
 const LS='meter-replace-v1';
 
 /* ---------- passcode gate (light barrier only) ---------- */
-const API=''; // Google Apps Script web app URL
+const API='https://script.google.com/macros/s/AKfycbxsFxU7TwVcaAIss0vmpeRLLqI7VREhU_8Riez5JvitdayUey-Ri09iZVGlpqM1-PSJ/exec'; // Google Apps Script web app URL
 const CODE={save:'',export:''};let pwKind='save';
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 let pwRes=null;
