@@ -382,7 +382,7 @@ header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;
 .svc em{font-style:normal;font-size:13px;opacity:.85}
 .photo .pl{font-weight:600;font-size:14px}.photo .pl small{font-weight:400;opacity:.7}.photo .pr{display:flex;gap:10px;margin-top:6px;align-items:center;position:relative}
 .photo img{width:84px;height:84px;border-radius:14px;object-fit:cover;border:2px solid var(--line,#e4e0ec);flex:none}
-.photo .pb{flex:1;min-height:64px;border:2px dashed #b9a5d6;border-radius:14px;background:#f7f2fd;color:#5b2a91;font:inherit;font-weight:700;cursor:pointer}
+.photo .pa{flex:.7}.photo .pb{flex:1;min-height:64px;border:2px dashed #b9a5d6;border-radius:14px;background:#f7f2fd;color:#5b2a91;font:inherit;font-weight:700;cursor:pointer}
 .photo .px{position:absolute;left:66px;top:-8px;width:26px;height:26px;border-radius:50%;border:0;background:#b3261e;color:#fff;font-size:13px;cursor:pointer}
 .pth{display:inline-block;vertical-align:middle;margin-right:6px}.pth img{width:48px;height:48px;border-radius:10px;object-fit:cover;border:2px solid #e4e0ec;display:block}
 @media(prefers-color-scheme:dark){.photo .pb{background:#2a1f3a;color:#d9c6f5;border-color:#6b4f93}}
@@ -487,7 +487,7 @@ header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;
     <label class="full"><span>ผู้ปฏิบัติงาน / ทีม <span class="req">*</span></span><select id="iBy" required><option value="">— เลือกผู้ปฏิบัติงาน —</option><option>ช่างปฏิบัติงาน (ช่างบรีส)</option><option>ช่างปฏิบัติงาน (ช่างคิว)</option><option>ช่างปฏิบัติงาน (ช่างเฟิส)</option><option>พนักงานช่าง นายโยธิน จำปา</option><option>พนักงานช่าง นายนิรัติศัย รัตนวงศ์</option></select></label>
     
     
-    <div class="full photo"><span class="pl"><span class="o">รูปมิเตอร์เก่า-ใหม่ถ่ายคู่กัน</span><span class="i">รูปมิเตอร์ที่ติดตั้ง</span> <small>(ไม่บังคับ)</small></span><div class="pr"><img id="iPhImg" alt="" hidden><button type="button" class="pb" id="iPhBtn">📷 ถ่ายรูป / เลือกรูป</button><button type="button" class="px" id="iPhDel" hidden aria-label="ลบรูป">✕</button></div><input type="file" id="iPhoto" accept="image/*" hidden></div>
+    <div class="full photo"><span class="pl"><span class="o">รูปมิเตอร์เก่า-ใหม่ถ่ายคู่กัน</span><span class="i">รูปมิเตอร์ที่ติดตั้ง</span> <small>(ไม่บังคับ)</small></span><div class="pr"><img id="iPhImg" alt="" hidden><button type="button" class="pb" id="iPhBtn">📷 ถ่ายรูป</button><button type="button" class="pb pa" id="iPhAlb">🖼️ อัลบั้ม</button><button type="button" class="px" id="iPhDel" hidden aria-label="ลบรูป">✕</button></div><input type="file" id="iPhoto" accept="image/*" capture="environment" hidden><input type="file" id="iPhotoA" accept="image/*" hidden></div>
     <label class="full">หมายเหตุ<span class="o"> (ถ้าเลือกสาเหตุ "อื่นๆ" ระบุรายละเอียดที่นี่)</span><textarea id="iNote" rows="2"></textarea></label>
     <div class="full warn" id="dup" hidden></div>
     <div class="full row" style="margin-top:0">
@@ -727,12 +727,12 @@ let formPhoto={};
 const photoUrl=(id,sz)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz='+(sz||'w200');
 function photoThumb(r){const src=r._photo||(r.photo&&photoUrl(r.photo));if(!src)return'';const href=r.photo?'https://drive.google.com/file/d/'+encodeURIComponent(r.photo)+'/view':r._photo;
   return `<a class="pth" href="${esc(href)}" target="_blank" rel="noopener" title="ดูรูปมิเตอร์"><img src="${esc(src)}" alt="รูปมิเตอร์" loading="lazy"></a>`}
-function setPhoto(p){formPhoto=p||{};const img=$('#iPhImg');if(!img)return;const u=formPhoto.data||formPhoto.url;img.hidden=!u;if(u)img.src=u;else img.removeAttribute('src');$('#iPhDel').hidden=!u;$('#iPhBtn').textContent=u?'📷 เปลี่ยนรูป':'📷 ถ่ายรูป / เลือกรูป';$('#iPhoto').value=''}
+function setPhoto(p){formPhoto=p||{};const img=$('#iPhImg');if(!img)return;const u=formPhoto.data||formPhoto.url;img.hidden=!u;if(u)img.src=u;else img.removeAttribute('src');$('#iPhDel').hidden=!u;$('#iPhoto').value='';$('#iPhotoA').value=''}
 async function shrinkPhoto(file){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
   const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
-$('#iPhBtn').onclick=()=>$('#iPhoto').click();
+$('#iPhBtn').onclick=()=>$('#iPhoto').click();$('#iPhAlb').onclick=()=>$('#iPhotoA').click();
 $('#iPhDel').onclick=()=>setPhoto(null);
-$('#iPhoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setPhoto({data:await shrinkPhoto(f)})}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}};
+$('#iPhoto').onchange=$('#iPhotoA').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setPhoto({data:await shrinkPhoto(f)})}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}};
 /* ---------- cute sound effects (Web Audio, no files) ---------- */
 let SFX=null;
 function cuteSfx(kind){try{
