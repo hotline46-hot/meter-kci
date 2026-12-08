@@ -116,6 +116,46 @@ function dupOf_(r) {
   return '';
 }
 
+
+// ---------- MRM customer base (tab "ฐานข้อมูล MRM"), looked up one record at a time ----------
+const MRM_SHEET = 'ฐานข้อมูล MRM';
+const MRM_COLS = [['ca','CA'],['pea','PEA No.'],['name','ชื่อ'],['addr','ที่อยู่'],['inst','การติดตั้ง'],
+  ['portion','Portion'],['mru','MRU'],['ptc','เครื่อง PTC'],['six','หมายเลข 6 หลัก'],
+  ['lat','Lat'],['lng','Long'],['unit','เลขอ่านล่าสุด'],['bill','บิลเดือน']];
+
+function mrmSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(MRM_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(MRM_SHEET);
+    sh.getRange(1, 1, 1, MRM_COLS.length).setValues([MRM_COLS.map(c => c[1])]).setFontWeight('bold').setBackground('#ece3f7');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), MRM_COLS.length).setNumberFormat('@');
+  }
+  return sh;
+}
+
+// exact match on CA or PEA No. (leading zeros ignored); returns one record or null
+function mrmFind_(q) {
+  const nz = v => String(v == null ? '' : v).replace(/\s+/g, '').replace(/^0+/, '').toUpperCase();
+  const key = nz(q);
+  if (key.length < 6) return null;
+  const sh = mrmSheet_(); const n = sh.getLastRow() - 1;
+  if (n < 1) return null;
+  const v = sh.getRange(2, 1, n, 2).getValues();
+  for (let i = 0; i < n; i++) {
+    if (nz(v[i][0]) === key || nz(v[i][1]) === key) {
+      const row = sh.getRange(i + 2, 1, 1, MRM_COLS.length).getValues()[0];
+      const r = {}; MRM_COLS.forEach(([k], j) => { if (row[j] !== '' && row[j] != null) r[k] = String(row[j]); });
+      return r;
+    }
+  }
+  return null;
+}
+const mrmAsof_ = () => PropertiesService.getScriptProperties().getProperty('MRM_ASOF') || '';
+// run from the editor after the tab is refreshed, or set by the loader
+function mrmStamp() { PropertiesService.getScriptProperties().setProperty('MRM_ASOF', Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd')); }
+
 function doGet() {
   return out_({ok: true, rows: list_()});
 }
@@ -125,6 +165,7 @@ function doPost(e) {
   const chk = codeOk_(b.action === 'check' ? b.kind : 'save', b.code);
   if (chk !== 'ok') return out_({ok: false, error: chk});
   if (b.action === 'check') return out_({ok: true});
+  if (b.action === 'mrm') return out_({ok: true, rec: mrmFind_(b.q), asof: mrmAsof_()});
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = sheet_(); const n = sh.getLastRow() - 1;

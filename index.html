@@ -650,7 +650,7 @@ function checkDup(){const o=norm(kind==='install'?$('#iNew').value:$('#iOld').va
 $('#iOld').addEventListener('blur',checkDup);$('#iNew').addEventListener('blur',checkDup);$('#iCa').addEventListener('blur',checkDup);
 /* ---------- autofill from CA / PEA NO. (latest record in this app) ---------- */
 const AF_FIELDS=['#iFn','#iVil','#iTb','#iGeo','#iCa','#iOld','#iTOld','#iPOld','#iUOld'];
-function afClear(){AF_FIELDS.forEach(s=>$(s).classList.remove('auto'));const h=$('#afHint');if(h)h.textContent=''}
+function afClear(){AF_FIELDS.forEach(s=>$(s).classList.remove('auto'));const h=$('#afHint');if(h){h.textContent='';h.dataset.app=''}mrmSeq++;afLast=''}
 function afSet(sel,v){const e=$(sel);if(v==null||v===''||e.value)return 0;if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===String(v))){const o=document.createElement('option');o.textContent=v;e.appendChild(o)}e.value=v;e.classList.add('auto');return 1}
 function afHint(t){let h=$('#afHint');if(!h){h=document.createElement('small');h.id='afHint';h.className='hint af';$('#iCa').after(h)}h.textContent=t}
 function autofill(src){
@@ -661,7 +661,7 @@ function autofill(src){
   let hits=[];
   if(src==='ca'&&ca.length>=9)hits=allRows.filter(r=>nz(r.ca)===ca);
   else if(src==='pea'&&pea.length>=6)hits=allRows.filter(r=>P(r.peaNew)===pea||P(r.peaOld)===pea);
-  if(!hits.length){if(src==='ca'&&ca.length>=9)afHint('');return}
+  if(!hits.length){afHint('');if($('#afHint'))$('#afHint').dataset.app='';mrmLookup(src==='ca'?ca:pea,src);return}
   const r=hits.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.at||0)-(+a.at||0))[0];
   // the meter that is on this CA now = the newest one installed there
   const removed=src==='pea'&&P(r.peaOld)===pea&&P(r.peaNew)!==pea;
@@ -675,12 +675,40 @@ function autofill(src){
   const when=thDate(r.date);
   afHint(removed?'⚠ มิเตอร์ '+pea+' ถูกถอดออกแล้วเมื่อ '+when+' ตอนนี้ CA นี้ใช้มิเตอร์ '+(r.peaNew||'–')+' ตรวจเลขอีกครั้ง'
     :n?'✓ เติมข้อมูลจากงานล่าสุดในแอป ('+when+') แก้ทับได้':'พบประวัติในแอป ('+when+')');
-  const h=$('#afHint');h.classList.toggle('warn',removed);
+  const h=$('#afHint');h.classList.toggle('warn',removed);h.dataset.app=h.textContent;
+  if(!removed)mrmLookup(src==='ca'?ca:pea,src);
 }
-$('#iCa').addEventListener('input',()=>{const v=$('#iCa').value.replace(/\D/g,'');if(v.length>=12)autofill('ca')});
-$('#iCa').addEventListener('change',()=>autofill('ca'));
-$('#iOld').addEventListener('change',()=>{if(kind==='replace')autofill('pea')});
+var afLast='';const afRun=src=>{const v=src+':'+(src==='ca'?$('#iCa').value:$('#iOld').value).replace(/\s+/g,'');if(v===afLast)return;afLast=v;autofill(src)};
+$('#iCa').addEventListener('input',()=>{const v=$('#iCa').value.replace(/\D/g,'');if(v.length>=12)afRun('ca')});
+$('#iCa').addEventListener('change',()=>afRun('ca'));
+$('#iOld').addEventListener('change',()=>{if(kind==='replace')afRun('pea')});
 AF_FIELDS.forEach(s=>$(s).addEventListener('input',()=>$(s).classList.remove('auto')));
+/* ---------- MRM lookup (tab "ฐานข้อมูล MRM" in the Sheet, needs the save code) ---------- */
+const mrmCache={};var mrmSeq=0;
+const TBS=()=>[...$('#iTb').options].map(o=>o.value).filter(Boolean);
+async function mrmLookup(q,src){
+  if(editId||!API)return;q=String(q||'').replace(/\s+/g,'');if(q.replace(/\D/g,'').length<6)return;
+  if(!CODE.save){afHintBtn('ใส่รหัสบันทึกเพื่อค้นข้อมูลจาก MRM',async()=>{if(await gate('save'))mrmLookup(q,src)});return}
+  const my=++mrmSeq;let res=mrmCache[q];
+  if(!res){afHint('🔎 กำลังค้นข้อมูล MRM…');try{res=await api({action:'mrm',q,code:CODE.save})}catch(e){if(my===mrmSeq)afHint($('#afHint')?.dataset.app||'ค้น MRM ไม่ได้ (ไม่มีอินเทอร์เน็ต?)');return}
+    if(!res.ok){if(res.error==='bad')CODE.save='';if(my===mrmSeq)afHint(res.error==='badaction'?'':'ค้น MRM ไม่ได้: '+(res.error==='bad'?'รหัสไม่ถูกต้อง':res.error));return}mrmCache[q]=res}
+  if(my!==mrmSeq)return;
+  const r=res.rec,app=$('#afHint')?.dataset.app||'';
+  if(!r){afHint(app||'ไม่พบใน MRM'+(res.asof?' (ข้อมูล ณ '+thDate(res.asof)+')':'')+' อาจเป็นผู้ใช้ไฟรายใหม่');return}
+  let n=0;
+  if(src==='pea')n+=afSet('#iCa',r.ca);
+  if(kind==='replace'&&src==='ca')n+=afSet('#iOld',r.pea);
+  n+=afSet('#iFn',r.name);
+  if(r.addr){const t=(r.addr.match(/ต\.\s*(\S+)/)||[])[1];
+    if(t&&TBS().includes(t)){n+=afSet('#iVil',r.addr.split(/\s*ต\./)[0].trim())+afSet('#iTb',t)}
+    else n+=afSet('#iVil',r.addr.split(/\s*จ\./)[0].trim())}
+  if(r.lat&&r.lng&&!$('#iNoGeo').checked)n+=afSet('#iGeo',r.lat+', '+r.lng);
+  if(kind==='replace'&&r.unit&&(src==='ca'||src==='pea'))n+=afSet('#iUOld',r.unit);
+  if(typeof updLabels==='function')updLabels();
+  const asof=res.asof?' ณ '+thDate(res.asof):'';
+  afHint((app?app+' · ':'')+(n?'✓ เติมจาก MRM'+asof+' แก้ทับได้':'พบใน MRM'+asof)+(kind==='replace'&&r.pea&&src==='ca'&&$('#iOld').value&&$('#iOld').value.replace(/\s/g,'')!==r.pea?' · ⚠ PEA ใน MRM คือ '+r.pea:''));
+}
+function afHintBtn(t,fn){afHint('');const h=$('#afHint');const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=t;b.onclick=fn;h.replaceChildren(b)}
 function startEdit(id){const r=allRows.find(x=>x.id===id);if(!r)return;if((r.kind||'replace')!==kind)setKind(r.kind||'replace');for(const[k,sl]of[['tambon','#iTb'],['job','#iJob'],['cause','#iCause'],['typeOld','#iTOld'],['typeNew','#iTNew'],['by','#iBy']]){const cs=$(sl);if(r[k]&&![...cs.options].some(o=>o.value===r[k])){const o=document.createElement('option');o.textContent=r[k];cs.appendChild(o)}}for(const k in F)$(F[k]).value=r[k]||'';$('#iGeo').value=r.lat!=null&&r.lat!==''?r.lat+', '+r.lng:'';updLabels();setPhoto(r._photo?{data:r._photo}:r.photo?{keep:1,url:photoUrl(r.photo,'w400')}:null);editId=id;$('#formTitle').textContent='แก้ไขรายการ '+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));$('#save').textContent='บันทึกการแก้ไข';$('#cancelEdit').hidden=false;$('#formMsg').textContent='';tab('add');$('#iCa').focus()}
 $('#cancelEdit').onclick=()=>{resetForm();tab('find')};
 $('#form').addEventListener('submit',async e=>{e.preventDefault();
