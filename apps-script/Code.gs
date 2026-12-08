@@ -152,9 +152,11 @@ function mrmFind_(q) {
   }
   return null;
 }
-const mrmAsof_ = () => PropertiesService.getScriptProperties().getProperty('MRM_ASOF') || '';
-// run from the editor after the tab is refreshed, or set by the loader
-function mrmStamp() { PropertiesService.getScriptProperties().setProperty('MRM_ASOF', Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd')); }
+// date of the data: cell P1 of the MRM tab (yyyy-MM-dd), written when the tab is refreshed
+function mrmAsof_() {
+  const v = mrmSheet_().getRange('P1').getValue();
+  return v instanceof Date ? Utilities.formatDate(v, 'Asia/Bangkok', 'yyyy-MM-dd') : String(v || '');
+}
 
 function doGet() {
   return out_({ok: true, rows: list_()});
