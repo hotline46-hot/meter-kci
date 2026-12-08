@@ -544,6 +544,7 @@ const norm=s=>String(s??'').replace(/[\s-]/g,'').toLowerCase();
 
 let isOwner=false;const pdfScope={};let allRows=[],rows=[];let kind='replace';try{kind=localStorage.getItem('meter-kind')==='install'?'install':'replace'}catch{}
 const KN={replace:'สับเปลี่ยนมิเตอร์ชำรุด',install:'ติดตั้งมิเตอร์'};
+const MLBL=j=>({'งานเลิกใช้ไฟ':'มิเตอร์ที่เลิกใช้ไฟ','งานย้ายจุดติดตั้ง':'มิเตอร์ที่ย้ายจุดติดตั้ง','งานไฟฟ้าชั่วคราว':'มิเตอร์ไฟฟ้าชั่วคราว'})[j]||'มิเตอร์ที่ติดตั้ง';
 const TEMPJ='งานยกเลิกไฟชั่วคราวเป็นมิเตอร์ถาวร',TWO=j=>j==='งานเพิ่มขนาด'||j===TEMPJ;
 const refilter=()=>{allRows.forEach(r=>{if(r.job==='งานเลิกไฟ')r.job='งานเลิกใช้ไฟ'});rows=allRows.filter(r=>(r.kind||'replace')===kind)};
 let db=null,col=null,mode='local';let shown=50;let editId=null;let selMonth=null;let lastDel=null;
@@ -767,10 +768,10 @@ function cardHtml(r){
   const met=(h,p,t,u)=>`<div><h4>${esc(h)}</h4><span class="p">${esc(p||'–')}</span>${t?'ขนาด '+esc(t):''}${u!==''&&u!=null?' · หน่วย '+esc(u):''}</div>`;
   const addr=[r.village,r.tambon&&'ต.'+r.tambon,(r.village||r.tambon)&&'อ.'+(r.amphoe||'คำชะอี'),(r.village||r.tambon)&&'จ.'+(r.province||'มุกดาหาร')].filter(Boolean).join(' ');
   const geo=r.lat!==''&&r.lat!=null&&isFinite(r.lat)?(+r.lat).toFixed(6)+', '+(+r.lng).toFixed(6):'';
-  const meters=I?(UP?met(TJ?'มิเตอร์ชั่วคราว':'มิเตอร์ลูกเดิม',r.peaOld,TPO(r),r.unitOld)+met(TJ?'มิเตอร์ใหม่ (ถาวร)':'มิเตอร์ลูกใหม่',r.peaNew,TPN(r),r.unitNew):`<div style="grid-column:1/-1"><h4>มิเตอร์ที่ติดตั้ง</h4><span class="p">${esc(r.peaNew||'–')}</span>${(r.typeNew||r.phaseNew)?'ขนาด '+esc(TPN(r)):''}${r.unitNew!==''&&r.unitNew!=null?' · หน่วย '+esc(r.unitNew):''}</div>`)
+  const meters=I?(UP?met(TJ?'มิเตอร์ชั่วคราว':'มิเตอร์ลูกเดิม',r.peaOld,TPO(r),r.unitOld)+met(TJ?'มิเตอร์ใหม่ (ถาวร)':'มิเตอร์ลูกใหม่',r.peaNew,TPN(r),r.unitNew):`<div style="grid-column:1/-1"><h4>${esc(MLBL(r.job))}</h4><span class="p">${esc(r.peaNew||'–')}</span>${(r.typeNew||r.phaseNew)?'ขนาด '+esc(TPN(r)):''}${r.unitNew!==''&&r.unitNew!=null?' · หน่วย '+esc(r.unitNew):''}</div>`)
     :met('มิเตอร์เก่า (ชำรุด)',r.peaOld,TPO(r),r.unitOld)+met('มิเตอร์ใหม่',r.peaNew,TPN(r),r.unitNew);
   const now=new Date();
-  return `<div class="jc"><div class="hd${I?' n':''}"><small>${I?'งานติดตั้งมิเตอร์':'งานสับเปลี่ยนมิเตอร์ชำรุด'}</small><b>${esc(I?r.job||'งานติดตั้ง':'สาเหตุ: '+(r.cause||'ไม่ระบุ'))}</b><small>วันที่ปฏิบัติงาน ${esc(thDate(r.date))}</small></div>
+  return `<div class="jc"><div class="hd${I?' n':''}"><small>${I?'ใบงานมิเตอร์ · กฟส.คำชะอี':'งานสับเปลี่ยนมิเตอร์ชำรุด'}</small><b>${esc(I?r.job||'งานติดตั้ง':'สาเหตุ: '+(r.cause||'ไม่ระบุ'))}</b><small>วันที่ปฏิบัติงาน ${esc(thDate(r.date))}</small></div>
   <div class="bd"><div class="mt">${meters}</div>${row('จุดติดตั้ง',r.pos)+row('เฟสที่ต่อ',r.line)+row('CA',r.ca)}${row('ผู้ใช้ไฟ',((r.fname||'')+' '+(r.lname||'')).trim())}${row('ที่อยู่',addr)}${row('พิกัด',geo)}${row('ผู้ปฏิบัติงาน',r.by)}${row('หมายเหตุ',r.note)}</div>
   <div class="ft">ออกรูปเมื่อ ${now.getDate()} ${THs[now.getMonth()]} ${now.getFullYear()+543} ${pad(now.getHours())}:${pad(now.getMinutes())} น.</div></div>`;
 }
@@ -943,7 +944,7 @@ function updLabels(){updCauses();posSync();
   const O=TJ?'มิเตอร์ชั่วคราว':'มิเตอร์ลูกเดิม',N=TJ?'มิเตอร์ใหม่ (ถาวร)':'มิเตอร์ลูกใหม่';
   $('.kd').textContent=I?'วันที่ปฏิบัติงาน':'วันที่สับเปลี่ยน';
   $('.ko').textContent=U?'PEA NO. '+O:'PEA NO. เก่า (ชำรุด)';$('.kto').textContent=U?'ขนาด'+O:'ประเภทมิเตอร์เก่า';$('.kuo').textContent=U?'หน่วย'+O:'หน่วยมิเตอร์เก่า';
-  $('.kn').textContent=U?'PEA NO. '+N:I?'PEA NO. มิเตอร์ที่ติดตั้ง':'PEA NO. มิเตอร์ใหม่';
+  $('.kn').textContent=U?'PEA NO. '+N:I?'PEA NO. '+MLBL(J):'PEA NO. มิเตอร์ใหม่';
   $('.kt').textContent=U?'ขนาด'+N:I?'ประเภทมิเตอร์':'ประเภทมิเตอร์ใหม่';$('.ku').textContent=U?'หน่วย'+N:I?'หน่วยมิเตอร์':'หน่วยมิเตอร์ใหม่';
   $('#iOld').required=!I||U;
 }
