@@ -158,16 +158,37 @@ function mrmAsof_() {
   return v instanceof Date ? Utilities.formatDate(v, 'Asia/Bangkok', 'yyyy-MM-dd') : String(v || '');
 }
 
+
+// adds or updates MRM rows (keyed by CA), stamps the data date in P1
+function mrmPut_(rows) {
+  const sh = mrmSheet_(); const n = sh.getLastRow() - 1; const W = MRM_COLS.length;
+  const nz = v => String(v == null ? '' : v).replace(/\s+/g, '').replace(/^0+/, '');
+  const data = n > 0 ? sh.getRange(2, 1, n, W).getValues().map(r => r.map(String)) : [];
+  const at = {}; data.forEach((r, i) => { at[nz(r[0])] = i; });
+  let added = 0, updated = 0;
+  (rows || []).forEach(r => {
+    if (!r || !nz(r.ca)) return;
+    const row = MRM_COLS.map(([k]) => r[k] == null ? '' : String(r[k]));
+    const i = at[nz(r.ca)];
+    if (i != null) { row.forEach((v, j) => { if (v !== '') data[i][j] = v; }); updated++; }   // keep stored values the file lacks
+    else { at[nz(r.ca)] = data.length; data.push(row); added++; }
+  });
+  if (data.length) sh.getRange(2, 1, data.length, W).setNumberFormat('@').setValues(data);
+  sh.getRange('O1:P1').setValues([['ข้อมูล ณ', Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd')]]);
+  return {added: added, updated: updated, total: data.length};
+}
+
 function doGet() {
   return out_({ok: true, rows: list_()});
 }
 
 function doPost(e) {
   let b; try { b = JSON.parse(e.postData.contents); } catch (_) { return out_({ok: false, error: 'badjson'}); }
-  const chk = codeOk_(b.action === 'check' ? b.kind : 'save', b.code);
+  const chk = codeOk_(b.action === 'check' ? b.kind : b.action === 'mrmPut' ? 'export' : 'save', b.code);
   if (chk !== 'ok') return out_({ok: false, error: chk});
   if (b.action === 'check') return out_({ok: true});
   if (b.action === 'mrm') return out_({ok: true, rec: mrmFind_(b.q), asof: mrmAsof_()});
+  if (b.action === 'mrmPut') { const l = LockService.getScriptLock(); l.waitLock(30000); try { return out_(Object.assign({ok: true}, mrmPut_(b.rows))); } finally { l.releaseLock(); } }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = sheet_(); const n = sh.getLastRow() - 1;

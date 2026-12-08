@@ -522,6 +522,10 @@ body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{widt
   <h2>ส่งออกรายการงานสับเปลี่ยนมิเตอร์ชำรุด</h2>
   <p class="hint" style="margin-top:0">ดาวน์โหลดรายการสับเปลี่ยนทั้งหมดเป็นไฟล์ Excel เรียงจากวันที่ล่าสุด (ต้องใส่รหัสส่งออก)</p>
   <div class="row"><button class="btn acc ex" id="expAll">ดาวน์โหลดทั้งหมดเป็น Excel</button><span class="hint" id="expMsg" style="margin:0"></span></div>
+  <h2 style="margin-top:28px">อัปเดตฐานข้อมูล MRM</h2>
+  <p class="hint" style="margin-top:0">ใน MRM เมนู 5.1 ค้นทีละสาย แล้วกดปุ่ม XLSX ใต้ตาราง จากนั้นเลือกไฟล์ที่ได้ที่นี่ (เลือกหลายไฟล์พร้อมกันได้) ข้อมูลใช้เติมชื่อ ที่อยู่ PEA เก่า ตอนกรอก CA (ต้องใส่รหัสส่งออก)</p>
+  <label class="nogeo" style="margin:6px 0"><input type="checkbox" id="mrmOnly" checked> เก็บเฉพาะสายของ กฟส.คำชะอี (MRU ขึ้นต้นด้วย EKCE)</label>
+  <div class="row"><input type="file" id="mrmFile" accept=".xlsx,.xls" multiple hidden><button class="btn acc" id="mrmPick" type="button">เลือกไฟล์ XLSX จาก MRM</button><span class="hint" id="mrmMsg" style="margin:0"></span></div>
 </section>
 </div></main>
 
@@ -709,6 +713,26 @@ async function mrmLookup(q,src){
   afHint((app?app+' · ':'')+(n?'✓ เติมจาก MRM'+asof+' แก้ทับได้':'พบใน MRM'+asof)+(kind==='replace'&&r.pea&&src==='ca'&&$('#iOld').value&&$('#iOld').value.replace(/\s/g,'')!==r.pea?' · ⚠ PEA ใน MRM คือ '+r.pea:''));
 }
 function afHintBtn(t,fn){afHint('');const h=$('#afHint');const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=t;b.onclick=fn;h.replaceChildren(b)}
+/* ---------- import MRM XLSX exports into the "ฐานข้อมูล MRM" tab ---------- */
+const MRM_HEAD={ca:/^(ca|หมายเลขผู้ใช้ไฟ)/i,pea:/^pea/i,name:/^ชื่อ/,addr:/^ที่อยู่/,inst:/^(การติดตั้ง|installation)/i,portion:/^portion/i,mru:/^(mru|สายการจด)/i,ptc:/ptc/i,six:/6\s*หลัก/};
+function mrmParse(buf){
+  const wb=XLSX.read(buf,{type:'array'});const out=[];
+  wb.SheetNames.forEach(n=>{const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''});
+    const hi=a.findIndex(r=>r.some(c=>MRM_HEAD.ca.test(String(c).trim()))&&r.some(c=>MRM_HEAD.pea.test(String(c).trim())));if(hi<0)return;
+    const col={};a[hi].forEach((c,i)=>{c=String(c).replace(/\s+/g,' ').trim();for(const k in MRM_HEAD)if(col[k]==null&&MRM_HEAD[k].test(c))col[k]=i});
+    a.slice(hi+1).forEach(r=>{const o={};for(const k in col)o[k]=String(r[col[k]]??'').trim();if(/\d{6,}/.test(o.ca||''))out.push(o)})});
+  return out}
+$('#mrmPick').onclick=()=>$('#mrmFile').click();
+$('#mrmFile').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;const msg=$('#mrmMsg');
+  if(typeof XLSX==='undefined'){msg.textContent='ยังโหลดตัวอ่าน Excel ไม่เสร็จ ลองใหม่อีกครั้ง';return}
+  let rows=[];try{for(const f of files)rows.push(...mrmParse(await f.arrayBuffer()))}catch(err){msg.textContent='อ่านไฟล์ไม่ได้: '+err.message;return}
+  const all=rows.length;if($('#mrmOnly').checked)rows=rows.filter(r=>!r.mru||/^EKCE/i.test(r.mru));
+  if(!rows.length){msg.textContent=all?'ไม่มีสายของ คำชะอี ในไฟล์ ('+all+' ราย เป็นสายอื่นทั้งหมด)':'ไม่พบตาราง CA / PEA No. ในไฟล์ ใช้ไฟล์ XLSX จากเมนู 5.1';return}
+  if(!await gate('export'))return;
+  let res=null;try{for(let i=0;i<rows.length;i+=400){msg.textContent='กำลังส่ง '+Math.min(i+400,rows.length)+' / '+rows.length+' ราย…';res=await api({action:'mrmPut',rows:rows.slice(i,i+400),code:CODE.export});if(!res.ok)break}}catch(err){msg.textContent='ส่งไม่สำเร็จ (ไม่มีอินเทอร์เน็ต?)';return}
+  if(!res.ok){if(res.error==='bad')CODE.export='';msg.textContent=res.error==='badaction'?'ต้องวางโค้ด Apps Script เวอร์ชันใหม่ก่อน':res.error==='bad'?'รหัสส่งออกไม่ถูกต้อง':'ส่งไม่สำเร็จ: '+res.error;return}
+  for(const k in mrmCache)delete mrmCache[k];
+  msg.textContent='✓ อัปเดตแล้ว '+rows.length+' ราย'+(all>rows.length?' (ข้ามสายอื่น '+(all-rows.length)+')':'')+' · ฐานข้อมูลมีทั้งหมด '+res.total+' ราย'});
 function startEdit(id){const r=allRows.find(x=>x.id===id);if(!r)return;if((r.kind||'replace')!==kind)setKind(r.kind||'replace');for(const[k,sl]of[['tambon','#iTb'],['job','#iJob'],['cause','#iCause'],['typeOld','#iTOld'],['typeNew','#iTNew'],['by','#iBy']]){const cs=$(sl);if(r[k]&&![...cs.options].some(o=>o.value===r[k])){const o=document.createElement('option');o.textContent=r[k];cs.appendChild(o)}}for(const k in F)$(F[k]).value=r[k]||'';$('#iGeo').value=r.lat!=null&&r.lat!==''?r.lat+', '+r.lng:'';updLabels();setPhoto(r._photo?{data:r._photo}:r.photo?{keep:1,url:photoUrl(r.photo,'w400')}:null);editId=id;$('#formTitle').textContent='แก้ไขรายการ '+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));$('#save').textContent='บันทึกการแก้ไข';$('#cancelEdit').hidden=false;$('#formMsg').textContent='';tab('add');$('#iCa').focus()}
 $('#cancelEdit').onclick=()=>{resetForm();tab('find')};
 $('#form').addEventListener('submit',async e=>{e.preventDefault();
