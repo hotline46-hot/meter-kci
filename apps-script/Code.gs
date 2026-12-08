@@ -116,15 +116,79 @@ function dupOf_(r) {
   return '';
 }
 
+
+// ---------- MRM customer base (tab "ฐานข้อมูล MRM"), looked up one record at a time ----------
+const MRM_SHEET = 'ฐานข้อมูล MRM';
+const MRM_COLS = [['ca','CA'],['pea','PEA No.'],['name','ชื่อ'],['addr','ที่อยู่'],['inst','การติดตั้ง'],
+  ['portion','Portion'],['mru','MRU'],['ptc','เครื่อง PTC'],['six','หมายเลข 6 หลัก'],
+  ['lat','Lat'],['lng','Long'],['unit','เลขอ่านล่าสุด'],['bill','บิลเดือน']];
+
+function mrmSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(MRM_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(MRM_SHEET);
+    sh.getRange(1, 1, 1, MRM_COLS.length).setValues([MRM_COLS.map(c => c[1])]).setFontWeight('bold').setBackground('#ece3f7');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), MRM_COLS.length).setNumberFormat('@');
+  }
+  return sh;
+}
+
+// exact match on CA or PEA No. (leading zeros ignored); returns one record or null
+function mrmFind_(q) {
+  const nz = v => String(v == null ? '' : v).replace(/\s+/g, '').replace(/^0+/, '').toUpperCase();
+  const key = nz(q);
+  if (key.length < 6) return null;
+  const sh = mrmSheet_(); const n = sh.getLastRow() - 1;
+  if (n < 1) return null;
+  const v = sh.getRange(2, 1, n, 2).getValues();
+  for (let i = 0; i < n; i++) {
+    if (nz(v[i][0]) === key || nz(v[i][1]) === key) {
+      const row = sh.getRange(i + 2, 1, 1, MRM_COLS.length).getValues()[0];
+      const r = {}; MRM_COLS.forEach(([k], j) => { if (row[j] !== '' && row[j] != null) r[k] = String(row[j]); });
+      return r;
+    }
+  }
+  return null;
+}
+// date of the data: cell P1 of the MRM tab (yyyy-MM-dd), written when the tab is refreshed
+function mrmAsof_() {
+  const v = mrmSheet_().getRange('P1').getValue();
+  return v instanceof Date ? Utilities.formatDate(v, 'Asia/Bangkok', 'yyyy-MM-dd') : String(v || '');
+}
+
+
+// adds or updates MRM rows (keyed by CA), stamps the data date in P1
+function mrmPut_(rows) {
+  const sh = mrmSheet_(); const n = sh.getLastRow() - 1; const W = MRM_COLS.length;
+  const nz = v => String(v == null ? '' : v).replace(/\s+/g, '').replace(/^0+/, '');
+  const data = n > 0 ? sh.getRange(2, 1, n, W).getValues().map(r => r.map(String)) : [];
+  const at = {}; data.forEach((r, i) => { at[nz(r[0])] = i; });
+  let added = 0, updated = 0;
+  (rows || []).forEach(r => {
+    if (!r || !nz(r.ca)) return;
+    const row = MRM_COLS.map(([k]) => r[k] == null ? '' : String(r[k]));
+    const i = at[nz(r.ca)];
+    if (i != null) { row.forEach((v, j) => { if (v !== '') data[i][j] = v; }); updated++; }   // keep stored values the file lacks
+    else { at[nz(r.ca)] = data.length; data.push(row); added++; }
+  });
+  if (data.length) sh.getRange(2, 1, data.length, W).setNumberFormat('@').setValues(data);
+  sh.getRange('O1:P1').setValues([['ข้อมูล ณ', Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd')]]);
+  return {added: added, updated: updated, total: data.length};
+}
+
 function doGet() {
   return out_({ok: true, rows: list_()});
 }
 
 function doPost(e) {
   let b; try { b = JSON.parse(e.postData.contents); } catch (_) { return out_({ok: false, error: 'badjson'}); }
-  const chk = codeOk_(b.action === 'check' ? b.kind : 'save', b.code);
+  const chk = codeOk_(b.action === 'check' ? b.kind : b.action === 'mrmPut' ? 'export' : 'save', b.code);
   if (chk !== 'ok') return out_({ok: false, error: chk});
   if (b.action === 'check') return out_({ok: true});
+  if (b.action === 'mrm') return out_({ok: true, rec: mrmFind_(b.q), asof: mrmAsof_()});
+  if (b.action === 'mrmPut') { const l = LockService.getScriptLock(); l.waitLock(30000); try { return out_(Object.assign({ok: true}, mrmPut_(b.rows))); } finally { l.releaseLock(); } }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = sheet_(); const n = sh.getLastRow() - 1;

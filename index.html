@@ -49,6 +49,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .btn.del{color:var(--bad)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.form .auto{background:light-dark(#f2e9f8,#2e2340)}.hint.af{display:block;margin:4px 0 0;font-size:13px;color:var(--ok)}.hint.af.warn{color:light-dark(#9a5b00,#f3c66b)}.hint.af:empty{display:none}
 .tbl{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
 .tbl th{text-align:start;font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 10px;white-space:nowrap}
 .tbl td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
@@ -521,6 +522,10 @@ body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{widt
   <h2>ส่งออกรายการงานสับเปลี่ยนมิเตอร์ชำรุด</h2>
   <p class="hint" style="margin-top:0">ดาวน์โหลดรายการสับเปลี่ยนทั้งหมดเป็นไฟล์ Excel เรียงจากวันที่ล่าสุด (ต้องใส่รหัสส่งออก)</p>
   <div class="row"><button class="btn acc ex" id="expAll">ดาวน์โหลดทั้งหมดเป็น Excel</button><span class="hint" id="expMsg" style="margin:0"></span></div>
+  <h2 style="margin-top:28px">อัปเดตฐานข้อมูล MRM</h2>
+  <p class="hint" style="margin-top:0">ใน MRM เมนู 5.1 ค้นทีละสาย แล้วกดปุ่ม XLSX ใต้ตาราง จากนั้นเลือกไฟล์ที่ได้ที่นี่ (เลือกหลายไฟล์พร้อมกันได้) ข้อมูลใช้เติมชื่อ ที่อยู่ PEA เก่า ตอนกรอก CA (ต้องใส่รหัสส่งออก)</p>
+  <label class="nogeo" style="margin:6px 0"><input type="checkbox" id="mrmOnly" checked> เก็บเฉพาะสายของ กฟส.คำชะอี (MRU ขึ้นต้นด้วย EKCE)</label>
+  <div class="row"><input type="file" id="mrmFile" accept=".xlsx,.xls" multiple hidden><button class="btn acc" id="mrmPick" type="button">เลือกไฟล์ XLSX จาก MRM</button><span class="hint" id="mrmMsg" style="margin:0"></span></div>
 </section>
 </div></main>
 
@@ -643,10 +648,91 @@ $('#tbl').addEventListener('click',async e=>{const b=e.target.closest('button');
 const F={fname:'#iFn',village:'#iVil',tambon:'#iTb',geo:'#iGeo',job:'#iJob',pos:'#iPos',line:'#iLine',ca:'#iCa',date:'#iDate',peaOld:'#iOld',typeOld:'#iTOld',phaseOld:'#iPOld',unitOld:'#iUOld',peaNew:'#iNew',typeNew:'#iTNew',phaseNew:'#iPNew',unitNew:'#iUNew',cause:'#iCause',by:'#iBy',note:'#iNote'};
 /* ---------- form ---------- */
 function setNoGeo(on){$('#iNoGeo').checked=on;$('.geo').classList.toggle('off',on);$('#iGeo').disabled=on;$('#gpsBtn').disabled=on;if(on)$('#iGeo').value='';$('#geoHint').textContent=on?'รายการนี้จะไม่บันทึกพิกัด':'กด "ใช้ตำแหน่งตอนนี้" เมื่ออยู่หน้างาน หรือวางพิกัดที่คัดลอกจาก Google Maps'}
-function resetForm(keepDate){setNoGeo(false);const d=$('#iDate').value;for(const k in F)$(F[k]).value='';if(typeof updLabels==='function')updLabels();$('#iDate').value=keepDate&&d?d:today();try{const lb=localStorage.getItem('meter-by');if(lb&&[...$('#iBy').options].some(o=>o.value===lb))$('#iBy').value=lb}catch{}setPhoto(null);editId=null;$('#formTitle').textContent=kind==='install'?'บันทึกงานติดตั้งมิเตอร์':'บันทึกการสับเปลี่ยนมิเตอร์';$('#save').textContent='บันทึก';$('#cancelEdit').hidden=true;$('#dup').hidden=true}
+function resetForm(keepDate){setNoGeo(false);const d=$('#iDate').value;for(const k in F)$(F[k]).value='';if(typeof updLabels==='function')updLabels();$('#iDate').value=keepDate&&d?d:today();try{const lb=localStorage.getItem('meter-by');if(lb&&[...$('#iBy').options].some(o=>o.value===lb))$('#iBy').value=lb}catch{}setPhoto(null);editId=null;if(typeof afClear==='function')afClear();$('#formTitle').textContent=kind==='install'?'บันทึกงานติดตั้งมิเตอร์':'บันทึกการสับเปลี่ยนมิเตอร์';$('#save').textContent='บันทึก';$('#cancelEdit').hidden=true;$('#dup').hidden=true}
 function checkDup(){const o=norm(kind==='install'?$('#iNew').value:$('#iOld').value),c=norm($('#iCa').value);const hits=rows.filter(r=>r.id!==editId&&((o&&norm(kind==='install'?r.peaNew:r.peaOld)===o)||(c&&norm(r.ca)===c)));
   const d=$('#dup');d.hidden=!hits.length;if(hits.length)d.textContent='มีประวัติเดิมของ CA/PEA NO. นี้แล้ว '+hits.length+' รายการ (ล่าสุด '+thDate(hits.map(h=>h.date).sort().pop())+') ตรวจสอบก่อนบันทึกซ้ำ'}
 $('#iOld').addEventListener('blur',checkDup);$('#iNew').addEventListener('blur',checkDup);$('#iCa').addEventListener('blur',checkDup);
+/* ---------- autofill from CA / PEA NO. (latest record in this app) ---------- */
+const AF_FIELDS=['#iFn','#iVil','#iTb','#iGeo','#iCa','#iOld','#iTOld','#iPOld','#iUOld'];
+function afClear(){AF_FIELDS.forEach(s=>$(s).classList.remove('auto'));const h=$('#afHint');if(h){h.textContent='';h.dataset.app=''}mrmSeq++;afLast=''}
+function afSet(sel,v){const e=$(sel);if(v==null||v===''||e.value)return 0;if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===String(v))){const o=document.createElement('option');o.textContent=v;e.appendChild(o)}e.value=v;e.classList.add('auto');return 1}
+function afHint(t){let h=$('#afHint');if(!h){h=document.createElement('small');h.id='afHint';h.className='hint af';$('#iCa').after(h)}h.textContent=t}
+function autofill(src){
+  if(editId)return;
+  const nz=v=>String(v||'').replace(/\D/g,'');
+  const ca=nz($('#iCa').value),pea=String($('#iOld').value||'').replace(/\s+/g,'').toUpperCase();
+  const P=v=>String(v||'').replace(/\s+/g,'').toUpperCase();
+  let hits=[];
+  if(src==='ca'&&ca.length>=9)hits=allRows.filter(r=>nz(r.ca)===ca);
+  else if(src==='pea'&&pea.length>=6)hits=allRows.filter(r=>P(r.peaNew)===pea||P(r.peaOld)===pea);
+  if(!hits.length){afHint('');if($('#afHint'))$('#afHint').dataset.app='';mrmLookup(src==='ca'?ca:pea,src);return}
+  const r=hits.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.at||0)-(+a.at||0))[0];
+  // the meter that is on this CA now = the newest one installed there
+  const removed=src==='pea'&&P(r.peaOld)===pea&&P(r.peaNew)!==pea;
+  let n=0;
+  if(src==='pea')n+=afSet('#iCa',r.ca);
+  n+=afSet('#iFn',r.fname)+afSet('#iVil',r.village)+afSet('#iTb',r.tambon);
+  if(r.lat!==''&&r.lat!=null&&!$('#iNoGeo').checked)n+=afSet('#iGeo',r.lat+', '+r.lng);
+  if(kind==='replace'&&src==='ca'&&r.peaNew){n+=afSet('#iOld',r.peaNew)+afSet('#iTOld',r.typeNew)+afSet('#iPOld',r.phaseNew)}
+  if(kind==='replace'&&src==='pea'&&!removed){n+=afSet('#iTOld',r.typeNew)+afSet('#iPOld',r.phaseNew)}
+  if(typeof updLabels==='function')updLabels();
+  const when=thDate(r.date);
+  afHint(removed?'⚠ มิเตอร์ '+pea+' ถูกถอดออกแล้วเมื่อ '+when+' ตอนนี้ CA นี้ใช้มิเตอร์ '+(r.peaNew||'–')+' ตรวจเลขอีกครั้ง'
+    :n?'✓ เติมข้อมูลจากงานล่าสุดในแอป ('+when+') แก้ทับได้':'พบประวัติในแอป ('+when+')');
+  const h=$('#afHint');h.classList.toggle('warn',removed);h.dataset.app=h.textContent;
+  if(!removed)mrmLookup(src==='ca'?ca:pea,src);
+}
+var afLast='';const afRun=src=>{const v=src+':'+(src==='ca'?$('#iCa').value:$('#iOld').value).replace(/\s+/g,'');if(v===afLast)return;afLast=v;autofill(src)};
+$('#iCa').addEventListener('input',()=>{const v=$('#iCa').value.replace(/\D/g,'');if(v.length>=12)afRun('ca')});
+$('#iCa').addEventListener('change',()=>afRun('ca'));
+$('#iOld').addEventListener('change',()=>{if(kind==='replace')afRun('pea')});
+AF_FIELDS.forEach(s=>$(s).addEventListener('input',()=>$(s).classList.remove('auto')));
+/* ---------- MRM lookup (tab "ฐานข้อมูล MRM" in the Sheet, needs the save code) ---------- */
+const mrmCache={};var mrmSeq=0;
+const TBS=()=>[...$('#iTb').options].map(o=>o.value).filter(Boolean);
+async function mrmLookup(q,src){
+  if(editId||!API)return;q=String(q||'').replace(/\s+/g,'');if(q.replace(/\D/g,'').length<6)return;
+  if(!CODE.save){afHintBtn('ใส่รหัสบันทึกเพื่อค้นข้อมูลจาก MRM',async()=>{if(await gate('save'))mrmLookup(q,src)});return}
+  const my=++mrmSeq;let res=mrmCache[q];
+  if(!res){afHint('🔎 กำลังค้นข้อมูล MRM…');try{res=await api({action:'mrm',q,code:CODE.save})}catch(e){if(my===mrmSeq)afHint($('#afHint')?.dataset.app||'ค้น MRM ไม่ได้ (ไม่มีอินเทอร์เน็ต?)');return}
+    if(!res.ok){if(res.error==='bad')CODE.save='';if(my===mrmSeq)afHint(res.error==='badaction'?'':'ค้น MRM ไม่ได้: '+(res.error==='bad'?'รหัสไม่ถูกต้อง':res.error));return}mrmCache[q]=res}
+  if(my!==mrmSeq)return;
+  const r=res.rec,app=$('#afHint')?.dataset.app||'';
+  if(!r){afHint(app||'ไม่พบใน MRM'+(res.asof?' (ข้อมูล ณ '+thDate(res.asof)+')':'')+' อาจเป็นผู้ใช้ไฟรายใหม่');return}
+  let n=0;
+  if(src==='pea')n+=afSet('#iCa',r.ca);
+  if(kind==='replace'&&src==='ca')n+=afSet('#iOld',r.pea);
+  n+=afSet('#iFn',r.name);
+  if(r.addr){const t=(r.addr.match(/ต\.\s*(\S+)/)||[])[1];
+    if(t&&TBS().includes(t)){n+=afSet('#iVil',r.addr.split(/\s*ต\./)[0].trim())+afSet('#iTb',t)}
+    else n+=afSet('#iVil',r.addr.split(/\s*จ\./)[0].trim())}
+  if(r.lat&&r.lng&&!$('#iNoGeo').checked)n+=afSet('#iGeo',r.lat+', '+r.lng);
+  if(kind==='replace'&&r.unit&&(src==='ca'||src==='pea'))n+=afSet('#iUOld',r.unit);
+  if(typeof updLabels==='function')updLabels();
+  const asof=res.asof?' ณ '+thDate(res.asof):'';
+  afHint((app?app+' · ':'')+(n?'✓ เติมจาก MRM'+asof+' แก้ทับได้':'พบใน MRM'+asof)+(kind==='replace'&&r.pea&&src==='ca'&&$('#iOld').value&&$('#iOld').value.replace(/\s/g,'')!==r.pea?' · ⚠ PEA ใน MRM คือ '+r.pea:''));
+}
+function afHintBtn(t,fn){afHint('');const h=$('#afHint');const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=t;b.onclick=fn;h.replaceChildren(b)}
+/* ---------- import MRM XLSX exports into the "ฐานข้อมูล MRM" tab ---------- */
+const MRM_HEAD={ca:/^(ca|หมายเลขผู้ใช้ไฟ)/i,pea:/^pea/i,name:/^ชื่อ/,addr:/^ที่อยู่/,inst:/^(การติดตั้ง|installation)/i,portion:/^portion/i,mru:/^(mru|สายการจด)/i,ptc:/ptc/i,six:/6\s*หลัก/};
+function mrmParse(buf){
+  const wb=XLSX.read(buf,{type:'array'});const out=[];
+  wb.SheetNames.forEach(n=>{const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''});
+    const hi=a.findIndex(r=>r.some(c=>MRM_HEAD.ca.test(String(c).trim()))&&r.some(c=>MRM_HEAD.pea.test(String(c).trim())));if(hi<0)return;
+    const col={};a[hi].forEach((c,i)=>{c=String(c).replace(/\s+/g,' ').trim();for(const k in MRM_HEAD)if(col[k]==null&&MRM_HEAD[k].test(c))col[k]=i});
+    a.slice(hi+1).forEach(r=>{const o={};for(const k in col)o[k]=String(r[col[k]]??'').trim();if(/\d{6,}/.test(o.ca||''))out.push(o)})});
+  return out}
+$('#mrmPick').onclick=()=>$('#mrmFile').click();
+$('#mrmFile').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;const msg=$('#mrmMsg');
+  if(typeof XLSX==='undefined'){msg.textContent='ยังโหลดตัวอ่าน Excel ไม่เสร็จ ลองใหม่อีกครั้ง';return}
+  let rows=[];try{for(const f of files)rows.push(...mrmParse(await f.arrayBuffer()))}catch(err){msg.textContent='อ่านไฟล์ไม่ได้: '+err.message;return}
+  const all=rows.length;if($('#mrmOnly').checked)rows=rows.filter(r=>!r.mru||/^EKCE/i.test(r.mru));
+  if(!rows.length){msg.textContent=all?'ไม่มีสายของ คำชะอี ในไฟล์ ('+all+' ราย เป็นสายอื่นทั้งหมด)':'ไม่พบตาราง CA / PEA No. ในไฟล์ ใช้ไฟล์ XLSX จากเมนู 5.1';return}
+  if(!await gate('export'))return;
+  let res=null;try{for(let i=0;i<rows.length;i+=400){msg.textContent='กำลังส่ง '+Math.min(i+400,rows.length)+' / '+rows.length+' ราย…';res=await api({action:'mrmPut',rows:rows.slice(i,i+400),code:CODE.export});if(!res.ok)break}}catch(err){msg.textContent='ส่งไม่สำเร็จ (ไม่มีอินเทอร์เน็ต?)';return}
+  if(!res.ok){if(res.error==='bad')CODE.export='';msg.textContent=res.error==='badaction'?'ต้องวางโค้ด Apps Script เวอร์ชันใหม่ก่อน':res.error==='bad'?'รหัสส่งออกไม่ถูกต้อง':'ส่งไม่สำเร็จ: '+res.error;return}
+  for(const k in mrmCache)delete mrmCache[k];
+  msg.textContent='✓ อัปเดตแล้ว '+rows.length+' ราย'+(all>rows.length?' (ข้ามสายอื่น '+(all-rows.length)+')':'')+' · ฐานข้อมูลมีทั้งหมด '+res.total+' ราย'});
 function startEdit(id){const r=allRows.find(x=>x.id===id);if(!r)return;if((r.kind||'replace')!==kind)setKind(r.kind||'replace');for(const[k,sl]of[['tambon','#iTb'],['job','#iJob'],['cause','#iCause'],['typeOld','#iTOld'],['typeNew','#iTNew'],['by','#iBy']]){const cs=$(sl);if(r[k]&&![...cs.options].some(o=>o.value===r[k])){const o=document.createElement('option');o.textContent=r[k];cs.appendChild(o)}}for(const k in F)$(F[k]).value=r[k]||'';$('#iGeo').value=r.lat!=null&&r.lat!==''?r.lat+', '+r.lng:'';updLabels();setPhoto(r._photo?{data:r._photo}:r.photo?{keep:1,url:photoUrl(r.photo,'w400')}:null);editId=id;$('#formTitle').textContent='แก้ไขรายการ '+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));$('#save').textContent='บันทึกการแก้ไข';$('#cancelEdit').hidden=false;$('#formMsg').textContent='';tab('add');$('#iCa').focus()}
 $('#cancelEdit').onclick=()=>{resetForm();tab('find')};
 $('#form').addEventListener('submit',async e=>{e.preventDefault();
