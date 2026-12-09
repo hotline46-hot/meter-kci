@@ -392,6 +392,7 @@ header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;
 .stack td.act .pth{flex-basis:100%;display:flex;justify-content:center;margin:0}.stack td.act .pth img{width:96px;height:96px}
 .form #iNote{height:46px!important;min-height:46px;resize:none;transition:height .15s}.form #iNote:focus,.form #iNote.has{height:96px!important}
 body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{width:64px;height:64px}.photo .px{left:48px}
+.photo .psave{margin-top:6px;border:0;background:none;color:#5b2a91;font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 0}@media(prefers-color-scheme:dark){.photo .psave{color:#d9c6f5}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -490,7 +491,7 @@ body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{widt
     <label class="full"><span>ผู้ปฏิบัติงาน / ทีม <span class="req">*</span></span><select id="iBy" required><option value="">— เลือกผู้ปฏิบัติงาน —</option><option>ช่างปฏิบัติงาน (ช่างบรีส)</option><option>ช่างปฏิบัติงาน (ช่างคิว)</option><option>ช่างปฏิบัติงาน (ช่างเฟิส)</option><option>พนักงานช่าง นายโยธิน จำปา</option><option>พนักงานช่าง นายนิรัติศัย รัตนวงศ์</option></select></label>
     
     
-    <div class="full photo"><span class="pl"><span class="o">รูปมิเตอร์เก่า-ใหม่ถ่ายคู่กัน</span><span class="i">รูปมิเตอร์ที่ติดตั้ง</span> <small>(ไม่บังคับ)</small></span><div class="pr"><img id="iPhImg" alt="" hidden><button type="button" class="pb" id="iPhBtn">📷 ถ่ายรูป</button><button type="button" class="pb pa" id="iPhAlb">🖼️ อัลบั้ม</button><button type="button" class="px" id="iPhDel" hidden aria-label="ลบรูป">✕</button></div><input type="file" id="iPhoto" accept="image/*" capture="environment" hidden><input type="file" id="iPhotoA" accept="image/*" hidden></div>
+    <div class="full photo"><span class="pl"><span class="o">รูปมิเตอร์เก่า-ใหม่ถ่ายคู่กัน</span><span class="i">รูปมิเตอร์ที่ติดตั้ง</span> <small>(ไม่บังคับ)</small></span><div class="pr"><img id="iPhImg" alt="" hidden><button type="button" class="pb" id="iPhBtn">📷 ถ่ายรูป</button><button type="button" class="pb pa" id="iPhAlb">🖼️ อัลบั้ม</button><button type="button" class="px" id="iPhDel" hidden aria-label="ลบรูป">✕</button></div><button type="button" class="psave" id="iPhSave" hidden>💾 บันทึกรูปนี้ลงเครื่อง</button><input type="file" id="iPhoto" accept="image/*" capture="environment" hidden><input type="file" id="iPhotoA" accept="image/*" hidden></div>
     <label class="full">หมายเหตุ<textarea id="iNote" rows="1" placeholder="แตะเพื่อเขียน"></textarea></label>
     <div class="full warn" id="dup" hidden></div>
     <div class="full row" style="margin-top:0">
@@ -815,14 +816,21 @@ let formPhoto={};
 const photoUrl=(id,sz)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz='+(sz||'w200');
 function photoThumb(r){const src=r._photo||(r.photo&&photoUrl(r.photo));if(!src)return'';const href=r.photo?'https://drive.google.com/file/d/'+encodeURIComponent(r.photo)+'/view':r._photo;
   return `<a class="pth" href="${esc(href)}" target="_blank" rel="noopener" title="ดูรูปมิเตอร์"><img src="${esc(src)}" alt="รูปมิเตอร์" loading="lazy"></a>`}
-function setPhoto(p){formPhoto=p||{};const img=$('#iPhImg');if(!img)return;const u=formPhoto.data||formPhoto.url;img.hidden=!u;if(u)img.src=u;else img.removeAttribute('src');$('#iPhDel').hidden=!u;$('#iPhoto').value='';$('#iPhotoA').value=''}
+function setPhoto(p){formPhoto=p||{};const img=$('#iPhImg');if(!img)return;const u=formPhoto.data||formPhoto.url;img.hidden=!u;if(u)img.src=u;else img.removeAttribute('src');$('#iPhDel').hidden=!u;$('#iPhoto').value='';$('#iPhotoA').value='';if(!u){camFile=null;$('#iPhSave').hidden=true}}
 async function shrinkPhoto(file){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
   const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
 const notePh=()=>{$('#iNote').placeholder=kind!=='install'&&/^อื่น/.test($('#iCause').value)?'ระบุรายละเอียดสาเหตุ "อื่นๆ"':'แตะเพื่อเขียน'};$('#iCause').addEventListener('change',notePh);
 $('#iNote').addEventListener('input',e=>e.target.classList.toggle('has',e.target.value.length>40));
 $('#iPhBtn').onclick=()=>$('#iPhoto').click();$('#iPhAlb').onclick=()=>$('#iPhotoA').click();
 $('#iPhDel').onclick=()=>setPhoto(null);
-$('#iPhoto').onchange=$('#iPhotoA').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setPhoto({data:await shrinkPhoto(f)})}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}};
+let camFile=null;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const camName=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return 'METER_'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.jpg'};
+function dlFile(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function saveCam(){if(!camFile)return;try{if(navigator.canShare&&navigator.canShare({files:[camFile]})){await navigator.share({files:[camFile]});return}}catch(e){if(e?.name==='AbortError')return}dlFile(camFile);toast('บันทึกรูปลงเครื่องแล้ว (โฟลเดอร์ ดาวน์โหลด)')}
+$('#iPhSave').onclick=saveCam;
+$('#iPhoto').onchange=$('#iPhotoA').onchange=async e=>{const f0=e.target.files[0];if(!f0)return;const cam=e.target.id==='iPhoto';const f=cam?new File([f0],camName(),{type:f0.type||'image/jpeg'}):f0;camFile=cam?f:null;$('#iPhSave').hidden=!cam;
+  if(cam&&!isIOS){dlFile(f);toast('บันทึกรูปลงเครื่องแล้ว (โฟลเดอร์ ดาวน์โหลด)')}try{setPhoto({data:await shrinkPhoto(f)})}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}};
 /* ---------- cute sound effects (Web Audio, no files) ---------- */
 let SFX=null;
 function cuteSfx(kind){try{
