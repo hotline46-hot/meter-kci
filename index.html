@@ -393,6 +393,12 @@ header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;
 .form #iNote{height:46px!important;min-height:46px;resize:none;transition:height .15s}.form #iNote:focus,.form #iNote.has{height:96px!important}
 body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{width:64px;height:64px}.photo .px{left:48px}
 .photo .psave{margin-top:6px;border:0;background:none;color:#5b2a91;font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 0}@media(prefers-color-scheme:dark){.photo .psave{color:#d9c6f5}}
+#fDate{flex:0 1 200px;border:0;border-radius:12px;background-color:var(--page);color:var(--ink);font:inherit;padding:8px 10px}
+@media(max-width:600px){.search select,#fDate{flex:1 1 30%!important;min-width:0;font-size:15px!important;padding-left:10px!important;padding-right:4px!important}.search #fMode{flex:0 1 26%!important}#fDate::-webkit-calendar-picker-indicator{margin-left:0}}
+.cview{position:fixed;inset:0;z-index:9998;background:#120a1fcc;backdrop-filter:blur(3px);display:grid;place-items:center;padding:14px}
+.cvb{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+.cvi{background:#fff;border-radius:16px;overflow:auto;min-height:140px;display:grid;place-items:center;box-shadow:0 18px 50px #0008}.cvi img{width:100%;display:block}.cvi p{color:#3b1a5e;font-weight:600}
+.cva{display:flex;gap:10px}.cva .btn{flex:1;min-height:48px}.cva .ghost{flex:0 0 30%;background:#ffffff22;color:#fff;border:1px solid #ffffff55}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -457,7 +463,7 @@ body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{widt
 <section id="find">
   <div class="search">
     <input type="search" id="q" placeholder="พิมพ์ CA, PEA NO. หรือชื่อผู้ใช้ไฟ" autocomplete="off" inputmode="search" aria-label="ค้นหา">
-    <select id="fMonth" aria-label="กรองตามเดือน"><option value="">ทุกเดือน</option></select>
+    <select id="fMode" aria-label="ช่วงเวลา"><option value="m">เดือน</option><option value="w">สัปดาห์</option><option value="d">วัน</option></select><select id="fMonth" aria-label="กรองตามเดือน"><option value="">ทุกเดือน</option></select><input type="date" id="fDate" aria-label="เลือกวันที่" hidden>
     <select id="fJob" aria-label="กรองตามงาน"><option value="">ทุกงาน</option><option value="replace">สับเปลี่ยนมิเตอร์ชำรุด</option><option value="install">งานติดตั้ง (ทุกประเภท)</option><option>งานติดตั้งใหม่</option><option>งานเพิ่มขนาด</option><option>งานย้ายจุดติดตั้ง</option><option>งานไฟฟ้าชั่วคราว</option><option>งานยกเลิกไฟชั่วคราวเป็นมิเตอร์ถาวร</option><option>งานเลิกใช้ไฟ</option></select>
   </div>
   <p class="hint" id="findInfo"></p>
@@ -625,25 +631,34 @@ function render(){
   renderFind();if(!$('#report').hidden)renderReport();
 }
 function renderFind(){
-  const q=norm($('#q').value),m=$('#fMonth').value,jb=$('#fJob').value;
-  {const cm=today().slice(0,7),km=m||cm;$('#kMonth').textContent=rows.filter(r=>(r.date||'').startsWith(km)).length.toLocaleString('th-TH');$('#kMonthL').textContent=km===cm?'เดือน'+TH[+km.slice(5)-1]:ymLabel(km)}
+  const q=norm($('#q').value),md=$('#fMode').value,jb=$('#fJob').value;const m=md==='m'?$('#fMonth').value:'';const rg=periodRange();
+  if(rg){$('#kMonth').textContent=rows.filter(r=>r.date>=rg[0]&&r.date<=rg[1]).length.toLocaleString('th-TH');$('#kMonthL').textContent=rg[2]}
+  else{const cm=today().slice(0,7),km=m||cm;$('#kMonth').textContent=rows.filter(r=>(r.date||'').startsWith(km)).length.toLocaleString('th-TH');$('#kMonthL').textContent=km===cm?'เดือน'+TH[+km.slice(5)-1]:ymLabel(km)}
   let list=[...allRows].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
   if(jb==='replace'||jb==='install')list=list.filter(r=>(r.kind||'replace')===jb);else if(jb)list=list.filter(r=>r.job===jb);
   if(m)list=list.filter(r=>(r.date||'').startsWith(m));
+  if(rg)list=list.filter(r=>r.date>=rg[0]&&r.date<=rg[1]);
   const qt=$('#q').value.trim().toLowerCase();
   if(q)list=list.filter(r=>norm(r.ca).includes(q)||norm(r.peaOld).includes(q)||norm(r.peaNew).includes(q)||norm(r.pos).includes(q)||norm(r.line)===q||[r.fname,r.lname,(r.fname||'')+(r.lname||''),r.village,r.tambon].some(v=>v&&norm(v).includes(q)));
   const tb=$('#tbl tbody');const part=list.slice(0,shown);
-  tb.innerHTML=part.map(r=>`<tr><td class="num" style="white-space:nowrap">${esc(thDate(r.date))}${r._wait?'<br><span class="wait">⏳ รอส่ง</span>':''}</td><td>${(r.kind||'replace')==='install'?`<span class="kb n">ติดตั้ง</span><br>${esc(r.job)}${r.pos||r.line?`<br><span class="pill">${esc([r.pos&&'จุด '+r.pos,r.line&&'เฟส '+r.line].filter(Boolean).join(' · '))}</span>`:''}`:`<span class="kb r">สับเปลี่ยน</span>${r.cause?'<br>'+esc(r.cause):''}`}</td><td class="mono">${hl(r.ca,q)}${r.fname||r.lname?`<div style="font-family:inherit">${hl(((r.fname||'')+' '+(r.lname||'')).trim(),q)}</div>`:''}${r.village||r.tambon?`<div class="hint" style="margin:0;font-family:inherit">${esc([r.village,r.tambon&&('ต.'+r.tambon),r.amphoe&&('อ.'+r.amphoe)].filter(Boolean).join(' '))}</div>`:''}</td><td class="mono">${hl(r.peaOld,q)}${(r.typeOld||r.phaseOld)?`<br><span class="pill">${esc(TPO(r))}</span>`:''}</td><td class="num">${esc(r.unitOld)}</td><td class="mono">${hl(r.peaNew,q)||'<span class="pill">ยังไม่ระบุ</span>'}${(r.typeNew||r.phaseNew)?`<br><span class="pill">${esc(TPN(r))}</span>`:''}</td><td class="num">${esc(r.unitNew)}</td><td>${esc(r.by)}</td><td>${esc(r.note)}${r.lat!==''&&r.lat!=null&&isFinite(r.lat)?` <a class="pill" href="https://www.google.com/maps?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">แผนที่ ${(+r.lat).toFixed(5)}, ${(+r.lng).toFixed(5)}</a>`:''}</td><td class="act">${photoThumb(r)}<button class="btn sm ex" data-c="${esc(r.id)}">รูป</button> <button class="btn sm" data-e="${esc(r.id)}">แก้ไข</button> <button class="btn sm del" data-d="${esc(r.id)}">ลบ</button></td></tr>`).join('');
+  tb.innerHTML=part.map(r=>`<tr><td class="num" style="white-space:nowrap">${esc(thDate(r.date))}${r._wait?'<br><span class="wait">⏳ รอส่ง</span>':''}</td><td>${(r.kind||'replace')==='install'?`<span class="kb n">ติดตั้ง</span><br>${esc(r.job)}${r.pos||r.line?`<br><span class="pill">${esc([r.pos&&'จุด '+r.pos,r.line&&'เฟส '+r.line].filter(Boolean).join(' · '))}</span>`:''}`:`<span class="kb r">สับเปลี่ยน</span>${r.cause?'<br>'+esc(r.cause):''}`}</td><td class="mono">${hl(r.ca,q)}${r.fname||r.lname?`<div style="font-family:inherit">${hl(((r.fname||'')+' '+(r.lname||'')).trim(),q)}</div>`:''}${r.village||r.tambon?`<div class="hint" style="margin:0;font-family:inherit">${esc([r.village,r.tambon&&('ต.'+r.tambon),r.amphoe&&('อ.'+r.amphoe)].filter(Boolean).join(' '))}</div>`:''}</td><td class="mono">${hl(r.peaOld,q)}${(r.typeOld||r.phaseOld)?`<br><span class="pill">${esc(TPO(r))}</span>`:''}</td><td class="num">${esc(r.unitOld)}</td><td class="mono">${hl(r.peaNew,q)||'<span class="pill">ยังไม่ระบุ</span>'}${(r.typeNew||r.phaseNew)?`<br><span class="pill">${esc(TPN(r))}</span>`:''}</td><td class="num">${esc(r.unitNew)}</td><td>${esc(r.by)}</td><td>${esc(r.note)}${r.lat!==''&&r.lat!=null&&isFinite(r.lat)?` <a class="pill" href="https://www.google.com/maps?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">แผนที่ ${(+r.lat).toFixed(5)}, ${(+r.lng).toFixed(5)}</a>`:''}</td><td class="act">${photoThumb(r)}<button class="btn sm ex" data-c="${esc(r.id)}">ใบงาน</button> <button class="btn sm" data-e="${esc(r.id)}">แก้ไข</button> <button class="btn sm del" data-d="${esc(r.id)}">ลบ</button></td></tr>`).join('');
   $('#tbl').hidden=!part.length;
   const em=$('#findEmpty');em.hidden=!!part.length;
   em.textContent=allRows.length?'ไม่พบรายการที่ตรงกับ “'+$('#q').value+'” ลองพิมพ์เลขให้สั้นลง หรือเลือก “ทุกเดือน”':'ยังไม่มีข้อมูล เริ่มจากแท็บ “บันทึกรายการ” ';
-  $('#findInfo').textContent=allRows.length?(q||m||jb?`พบ ${list.length.toLocaleString('th-TH')} รายการ`:`ทั้งหมด ${list.length.toLocaleString('th-TH')} รายการ เรียงจากวันที่ล่าสุด`):'';
+  $('#findInfo').textContent=allRows.length?(q||m||jb||rg?`พบ ${list.length.toLocaleString('th-TH')} รายการ`:`ทั้งหมด ${list.length.toLocaleString('th-TH')} รายการ เรียงจากวันที่ล่าสุด`):'';
   $('#more').hidden=list.length<=shown;
 }
 let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{shown=50;renderFind()},120)});
 $('#fMonth').onchange=()=>{shown=50;renderFind()};$('#fJob').onchange=()=>{shown=50;renderFind()};
+function periodRange(){const md=$('#fMode').value;if(md==='m')return null;const v=$('#fDate').value||today();
+  const sd=v=>{const[y,mo,d]=v.split('-').map(Number);return new Date(y,mo-1,d)},ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(md==='d')return[v,v,'วันที่ '+thDate(v)];
+  const d=sd(v),wd=(d.getDay()+6)%7,a=new Date(d);a.setDate(d.getDate()-wd);const b=new Date(a);b.setDate(a.getDate()+6);
+  return[ds(a),ds(b),'สัปดาห์ '+a.getDate()+'–'+thDate(ds(b))]}
+$('#fMode').onchange=()=>{const md=$('#fMode').value;$('#fMonth').hidden=md!=='m';$('#fDate').hidden=md==='m';if(md!=='m'&&!$('#fDate').value)$('#fDate').value=today();shown=50;renderFind()};
+$('#fDate').onchange=()=>{shown=50;renderFind()};
 $('#more').onclick=()=>{shown+=100;renderFind()};
-$('#tbl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)startEdit(b.dataset.e);if(b.dataset.c){const rr=allRows.find(x=>x.id===b.dataset.c);if(rr)exportCard(rr)}if(b.dataset.d&&await gate())askDel(b.dataset.d)});
+$('#tbl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)startEdit(b.dataset.e);if(b.dataset.c){const rr=allRows.find(x=>x.id===b.dataset.c);if(rr)viewCard(rr)}if(b.dataset.d&&await gate())askDel(b.dataset.d)});
 
 
 const F={fname:'#iFn',village:'#iVil',tambon:'#iTb',geo:'#iGeo',job:'#iJob',pos:'#iPos',line:'#iLine',ca:'#iCa',date:'#iDate',peaOld:'#iOld',typeOld:'#iTOld',phaseOld:'#iPOld',unitOld:'#iUOld',peaNew:'#iNew',typeNew:'#iTNew',phaseNew:'#iPNew',unitNew:'#iUNew',cause:'#iCause',by:'#iBy',note:'#iNote'};
@@ -872,6 +887,23 @@ function cardHtml(r){
   return `<div class="jc"><div class="hd${I?' n':''}"><small>${I?'ใบงานมิเตอร์ · กฟส.คำชะอี':'งานสับเปลี่ยนมิเตอร์ชำรุด'}</small><b>${esc(I?r.job||'งานติดตั้ง':'สาเหตุ: '+(r.cause||'ไม่ระบุ'))}</b><small>วันที่ปฏิบัติงาน ${esc(thDate(r.date))}</small></div>
   <div class="bd"><div class="mt">${meters}</div>${row('จุดติดตั้ง',r.pos)+row('เฟสที่ต่อ',r.line)+row('CA',r.ca)}${row('ผู้ใช้ไฟ',((r.fname||'')+' '+(r.lname||'')).trim())}${row('ที่อยู่',addr)}${row('พิกัด',geo)}${row('ผู้ปฏิบัติงาน',r.by)}${row('หมายเหตุ',r.note)}</div>
   <div class="ft">ออกรูปเมื่อ ${now.getDate()} ${THs[now.getMonth()]} ${now.getFullYear()+543} ${pad(now.getHours())}:${pad(now.getMinutes())} น.</div></div>`;
+}
+async function viewCard(r){
+  document.querySelector('.cview')?.remove();
+  const v=document.createElement('div');v.className='cview';v.innerHTML='<div class="cvb"><div class="cvi"><p>กำลังสร้างใบงาน…</p></div><div class="cva"><button type="button" class="btn" data-s disabled>💾 บันทึกลงเครื่อง</button><button type="button" class="btn ghost" data-x>ปิด</button></div></div>';document.body.appendChild(v);
+  const close=()=>{v.remove();if(url)URL.revokeObjectURL(url)};let url=null,blob=null;
+  v.addEventListener('click',e=>{if(e.target===v||e.target.closest('[data-x]'))close()});
+  const nm=(((r.kind||'replace')==='install'?(r.job||'งานติดตั้ง'):'สับเปลี่ยนมิเตอร์')+'_'+(r.peaNew||r.peaOld||r.ca||'')+'_'+(r.date||'')+'.png').replace(/[\\/:*?"<>|]/g,'-');
+  if(!window.html2canvas){v.querySelector('.cvi').innerHTML='<p>ตัวสร้างรูปยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง</p>';return}
+  const host=document.createElement('div');host.style.cssText='position:fixed;left:-12000px;top:0';host.innerHTML=cardHtml(r);document.body.appendChild(host);
+  try{await document.fonts.ready;const c=await html2canvas(host.firstChild,{scale:2,backgroundColor:'#ffffff'});blob=await new Promise(res=>c.toBlob(res,'image/png'));url=URL.createObjectURL(blob);
+    v.querySelector('.cvi').innerHTML='<img alt="ใบงาน">';v.querySelector('.cvi img').src=url;v.querySelector('[data-s]').disabled=false}
+  catch(e){v.querySelector('.cvi').innerHTML='<p>สร้างรูปไม่สำเร็จ</p>'}finally{host.remove()}
+  v.querySelector('[data-s]').onclick=async()=>{if(!blob)return;const f=new File([blob],nm,{type:'image/png'});
+    try{if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e?.name==='AbortError')return}
+    const dl=DL;
+    if(!dl){toast('หน้านี้ดาวน์โหลดรูปไม่ได้ในมุมมองนี้');return}
+    try{await dl.save({filename:nm,data:blob});toast('บันทึกใบงานลงเครื่องแล้ว')}catch(e){toast(e?.code==='declined'?'ยกเลิกการบันทึก':'บันทึกไม่สำเร็จ')}};
 }
 async function exportCard(r){
   if(!window.html2canvas){toast('ตัวสร้างรูปยังโหลดไม่เสร็จ ลองกดปุ่ม "รูป" ในแท็บค้นหาอีกครั้ง');return}
