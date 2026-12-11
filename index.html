@@ -869,14 +869,15 @@ async function stampPhoto(f0){const pos=await getPos();lastGps=pos;
   const url=URL.createObjectURL(f0);let im;try{im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url})}finally{URL.revokeObjectURL(url)}
   const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k);
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0,W,H);
-  const now=new Date(),z=n=>String(n).padStart(2,'0'),fs=Math.round(Math.min(W,H)*0.042),ff=getComputedStyle(document.body).fontFamily;
+  const now=new Date(),z=n=>String(n).padStart(2,'0'),fs=Math.round(Math.min(W,H)*0.052),ff=getComputedStyle(document.body).fontFamily;
   const tb=pos?nearTambon(pos.lat,pos.lng):'';
-  const lines=[now.getDate()+' '+THs[now.getMonth()]+' '+(now.getFullYear()+543)+' '+z(now.getHours())+':'+z(now.getMinutes())+':'+z(now.getSeconds()),
-    pos?pos.lat.toFixed(8)+(pos.lat>=0?'N':'S')+' '+pos.lng.toFixed(8)+(pos.lng>=0?'E':'W'):'ไม่มีพิกัด (ไม่ได้อนุญาตตำแหน่ง)'].concat(pos?[tb?'ตำบล '+tb:'','อำเภอคำชะอี','มุกดาหาร'].filter(Boolean):[]);
-  const ms=Math.round(Math.min(W,H)*0.3);let map=null;if(pos){try{map=await mapThumb(pos.lat,pos.lng,ms)}catch{}}
+  let idx=1;try{idx=+(localStorage.getItem('meter-photo-idx')||0)+1;localStorage.setItem('meter-photo-idx',idx)}catch{}
+  const lines=[now.getDate()+' '+THs[now.getMonth()]+' '+now.getFullYear()+' '+z(now.getHours())+':'+z(now.getMinutes())+':'+z(now.getSeconds()),
+    pos?pos.lat.toFixed(8)+(pos.lat>=0?'N':'S')+' '+pos.lng.toFixed(8)+(pos.lng>=0?'E':'W'):'ไม่มีพิกัด (ไม่ได้อนุญาตตำแหน่ง)',''].concat(pos?[tb?'ตำบล '+tb:'','อำเภอคำชะอี','มุกดาหาร'].filter(Boolean):[]).concat(['หมายเลขดัชนี: '+idx]);
+  const ms=Math.round(Math.min(W,H)*0.33);let map=null;if(pos){try{map=await mapThumb(pos.lat,pos.lng,ms)}catch{}}
   if(map){g.drawImage(map,0,H-ms);g.strokeStyle='#fff';g.lineWidth=Math.max(2,ms/100);g.strokeRect(0,H-ms,ms,ms)}
-  g.font=`600 ${fs}px ${ff}`;g.textAlign='right';g.textBaseline='bottom';g.lineJoin='round';g.lineWidth=fs*0.12;g.strokeStyle='#000a';g.fillStyle='#fff';
-  let y=H-fs*0.5;for(const t of lines.slice().reverse()){g.strokeText(t,W-fs*0.5,y);g.fillText(t,W-fs*0.5,y);y-=fs*1.25}
+  g.font=`400 ${fs}px ${ff}`;g.textAlign='right';g.textBaseline='bottom';g.fillStyle='#fff';g.shadowColor='#000c';g.shadowBlur=fs*0.15;g.shadowOffsetX=g.shadowOffsetY=Math.max(1,fs*0.04);
+  let y=H-fs*0.35;for(const t of lines.slice().reverse()){if(t){g.fillText(t,W-fs*0.4,y);y-=fs*1.12}else y-=fs*0.6}g.shadowColor='transparent'
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));return new File([exifGps(await blob.arrayBuffer(),pos)],camName(),{type:'image/jpeg'})}
 async function withExif(dataUrl,pos){if(!pos)return dataUrl;const b=await (await fetch(dataUrl)).arrayBuffer();const out=new Uint8Array(exifGps(b,pos));let s='';for(let i=0;i<out.length;i+=8192)s+=String.fromCharCode(...out.subarray(i,i+8192));return 'data:image/jpeg;base64,'+btoa(s)}
 $('#iPhoto').onchange=$('#iPhotoA').onchange=async e=>{const f0=e.target.files[0];if(!f0)return;const cam=e.target.id==='iPhoto';
