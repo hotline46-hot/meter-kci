@@ -865,7 +865,7 @@ function exifGps(buf,pos){if(!pos)return buf;const u=new Uint8Array(buf);if(u[0]
   const app=new Uint8Array(4+6+140);app.set([0xFF,0xE1,(146+2)>>8&255,0],0);const L=2+6+140;app[2]=L>>8;app[3]=L&255;app.set([69,120,105,102,0,0],4);app.set(new Uint8Array(t.buffer),10);
   let at=2;if(u[2]===0xFF&&u[3]===0xE0)at=4+(u[4]<<8|u[5]);const out=new Uint8Array(u.length+app.length);out.set(u.subarray(0,at),0);out.set(app,at);out.set(u.subarray(at),at+app.length);return out.buffer}
 async function stampPhoto(f0){let pos=null;if(editId){const r=allRows.find(x=>x.id===editId);if(r&&r.lat!==''&&r.lat!=null&&isFinite(r.lat)&&isFinite(r.lng))pos={lat:+r.lat,lng:+r.lng}}if(!pos)pos=await getPos();lastGps=pos;
-  if(pos&&!editId&&!$('#iNoGeo').checked&&!$('#iGeo').value.trim()){$('#iGeo').value=pos.lat.toFixed(6)+', '+pos.lng.toFixed(6);$('#iGeo').dispatchEvent(new Event('change',{bubbles:true}))}
+  if(pos&&!editId&&!$('#iNoGeo').checked){$('#iGeo').value=pos.lat.toFixed(6)+', '+pos.lng.toFixed(6);$('#geoHint').textContent='ใช้พิกัดจากจุดที่ถ่ายรูป';$('#iGeo').dispatchEvent(new Event('change',{bubbles:true}))}
   const url=URL.createObjectURL(f0);let im;try{im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url})}finally{URL.revokeObjectURL(url)}
   const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k);
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0,W,H);
