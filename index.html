@@ -609,7 +609,7 @@ async function connect(){
 }
 
 /* ---------- tabs ---------- */
-function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==t);if(t==='report')renderReport();if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t)}
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==t);if(t==='report')renderReport();if(t==='add')setTimeout(autoGeo,300);if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['find','add','report','io'].includes(h)&&!(h==='io'&&(kind==='install'||!isOwner)))tab(h)});
 
@@ -767,7 +767,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
   const old=editId&&allRows.find(x=>x.id===editId);
   r.kind=old?.kind||kind;r.id=editId||newId();if(formPhoto.keep&&old?.photo)r.photo=old.photo;if(formPhoto.data)r._photo=formPhoto.data;r.at=old?.at||Date.now();r.edited=editId?Date.now():undefined;if(!r.edited)delete r.edited;
   $('#save').disabled=true;
-  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));cuteSfx(wasEdit?'edit':'save');savedPop(wasEdit,r);if(wasEdit)tab('find');else $('#iCa').focus();exportCard(r)}
+  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));cuteSfx(wasEdit?'edit':'save');savedPop(wasEdit,r);if(wasEdit)tab('find');else{$('#iCa').focus();setTimeout(autoGeo,300)}exportCard(r)}
   catch(err){$('#formMsg').textContent='บันทึกไม่สำเร็จ ('+(err.code||err.message)+')'}
   $('#save').disabled=false});
 
@@ -1094,6 +1094,7 @@ $('#pwF').addEventListener('submit',async e=>{e.preventDefault();const code=$('#
 $('#pwNo').onclick=()=>{$('#pw').close();pwRes?.(false);pwRes=null};
 $('#pw').addEventListener('cancel',()=>{pwRes?.(false);pwRes=null});
 $('#iNoGeo').addEventListener('change',e=>setNoGeo(e.target.checked));
+function autoGeo(){if(editId||$('#add').hidden||$('#iNoGeo').checked||$('#iGeo').value.trim()||navigator.onLine===false||!navigator.geolocation)return;$('#gpsBtn').click()}
 $('#gpsBtn').onclick=()=>{const h=$('#geoHint');if(!navigator.geolocation){h.textContent='อุปกรณ์นี้หาตำแหน่งไม่ได้';return}h.textContent='กำลังหาตำแหน่ง…';
   navigator.geolocation.getCurrentPosition(p=>{$('#iGeo').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);h.textContent='ได้ตำแหน่งแล้ว (คลาดเคลื่อนประมาณ '+Math.round(p.coords.accuracy)+' ม.)'},
   e=>{h.textContent=e.code===1?'ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งให้เบราว์เซอร์ก่อน':'หาตำแหน่งไม่ได้ ลองใหม่ หรือวางพิกัดเอง'},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
