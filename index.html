@@ -844,8 +844,47 @@ const camName=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return 'MET
 function dlFile(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 async function saveCam(){if(!camFile)return;try{if(navigator.canShare&&navigator.canShare({files:[camFile]})){await navigator.share({files:[camFile]});return}}catch(e){if(e?.name==='AbortError')return}dlFile(camFile);toast('บันทึกรูปลงเครื่องแล้ว (โฟลเดอร์ ดาวน์โหลด)')}
 $('#iPhSave').onclick=saveCam;
-$('#iPhoto').onchange=$('#iPhotoA').onchange=async e=>{const f0=e.target.files[0];if(!f0)return;const cam=e.target.id==='iPhoto';const f=cam?new File([f0],camName(),{type:f0.type||'image/jpeg'}):f0;camFile=cam?f:null;$('#iPhSave').hidden=!cam;
-  if(cam&&!isIOS){dlFile(f);toast('บันทึกรูปลงเครื่องแล้ว (โฟลเดอร์ ดาวน์โหลด)')}try{setPhoto({data:await shrinkPhoto(f)})}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}};
+/* ---------- GPS stamp on camera photos ---------- */
+let lastGps=null;
+function getPos(){if(!navigator.geolocation)return Promise.resolve(null);return new Promise(ok=>navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),()=>ok(null),{enableHighAccuracy:true,timeout:12000,maximumAge:30000}))}
+function nearTambon(lat,lng){const t=$('#iTb').value;if(t)return t;let best=null,bd=1e9;for(const r of allRows){if(!r.tambon||r.lat===''||r.lat==null||!isFinite(r.lat))continue;const d=Math.hypot(r.lat-lat,(r.lng-lng)*Math.cos(lat*Math.PI/180));if(d<bd){bd=d;best=r.tambon}}return bd<0.07?best:''}
+async function mapThumb(lat,lng,S){const z=16,n=2**z,px=(lng+180)/360*n*256,py=(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n*256;
+  const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.fillStyle='#dfe6ee';g.fillRect(0,0,S,S);const k=S/300;g.scale(k,k);
+  const x0=px-150,y0=py-150,tx0=Math.floor(x0/256),ty0=Math.floor(y0/256),jobs=[];
+  for(let tx=tx0;tx<=Math.floor((x0+300)/256);tx++)for(let ty=ty0;ty<=Math.floor((y0+300)/256);ty++)jobs.push(new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>ok(false),5000);im.onload=()=>{clearTimeout(t);g.drawImage(im,tx*256-x0,ty*256-y0);ok(true)};im.onerror=()=>{clearTimeout(t);ok(false)};im.src=`https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`}));
+  const got=await Promise.all(jobs);if(!got.some(Boolean))return null;
+  g.fillStyle='#e53935';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(150,132,14,Math.PI,0);g.lineTo(150,158);g.closePath();g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(150,132,5,0,7);g.fill();
+  g.font='10px sans-serif';g.fillStyle='#000a';g.fillText('© OpenStreetMap',4,294);return c}
+function exifGps(buf,pos){if(!pos)return buf;const u=new Uint8Array(buf);if(u[0]!==0xFF||u[1]!==0xD8)return buf;
+  const t=new DataView(new ArrayBuffer(140));let o=0;const w16=v=>{t.setUint16(o,v);o+=2},w32=v=>{t.setUint32(o,v);o+=4};
+  w16(0x4D4D);w16(42);w32(8);w16(1);w16(0x8825);w16(4);w32(1);w32(26);w32(0);
+  w16(5);w16(0);w16(1);w32(4);t.setUint8(o,2);t.setUint8(o+1,3);o+=4;
+  const ent=(tag,ch)=>{w16(tag);w16(2);w32(2);t.setUint8(o,ch.charCodeAt(0));o+=4};
+  ent(1,pos.lat>=0?'N':'S');w16(2);w16(5);w32(3);w32(92);ent(3,pos.lng>=0?'E':'W');w16(4);w16(5);w32(3);w32(116);w32(0);
+  for(const v of [Math.abs(pos.lat),Math.abs(pos.lng)]){const d=Math.floor(v),m=Math.floor((v-d)*60),sec=Math.round(((v-d)*60-m)*60*10000);w32(d);w32(1);w32(m);w32(1);w32(sec);w32(10000)}
+  const app=new Uint8Array(4+6+140);app.set([0xFF,0xE1,(146+2)>>8&255,0],0);const L=2+6+140;app[2]=L>>8;app[3]=L&255;app.set([69,120,105,102,0,0],4);app.set(new Uint8Array(t.buffer),10);
+  let at=2;if(u[2]===0xFF&&u[3]===0xE0)at=4+(u[4]<<8|u[5]);const out=new Uint8Array(u.length+app.length);out.set(u.subarray(0,at),0);out.set(app,at);out.set(u.subarray(at),at+app.length);return out.buffer}
+async function stampPhoto(f0){const pos=await getPos();lastGps=pos;
+  if(pos&&!$('#iNoGeo').checked&&!$('#iGeo').value.trim()){$('#iGeo').value=pos.lat.toFixed(6)+', '+pos.lng.toFixed(6);$('#iGeo').dispatchEvent(new Event('change',{bubbles:true}))}
+  const url=URL.createObjectURL(f0);let im;try{im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url})}finally{URL.revokeObjectURL(url)}
+  const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0,W,H);
+  const now=new Date(),z=n=>String(n).padStart(2,'0'),fs=Math.round(Math.min(W,H)*0.042),ff=getComputedStyle(document.body).fontFamily;
+  const tb=pos?nearTambon(pos.lat,pos.lng):'';
+  const lines=[now.getDate()+' '+THs[now.getMonth()]+' '+(now.getFullYear()+543)+' '+z(now.getHours())+':'+z(now.getMinutes())+':'+z(now.getSeconds()),
+    pos?pos.lat.toFixed(8)+(pos.lat>=0?'N':'S')+' '+pos.lng.toFixed(8)+(pos.lng>=0?'E':'W'):'ไม่มีพิกัด (ไม่ได้อนุญาตตำแหน่ง)'].concat(pos?[tb?'ตำบล '+tb:'','อำเภอคำชะอี','มุกดาหาร'].filter(Boolean):[]);
+  const ms=Math.round(Math.min(W,H)*0.3);let map=null;if(pos){try{map=await mapThumb(pos.lat,pos.lng,ms)}catch{}}
+  if(map){g.drawImage(map,0,H-ms);g.strokeStyle='#fff';g.lineWidth=Math.max(2,ms/100);g.strokeRect(0,H-ms,ms,ms)}
+  g.font=`600 ${fs}px ${ff}`;g.textAlign='right';g.textBaseline='bottom';g.lineJoin='round';g.lineWidth=fs*0.12;g.strokeStyle='#000a';g.fillStyle='#fff';
+  let y=H-fs*0.5;for(const t of lines.slice().reverse()){g.strokeText(t,W-fs*0.5,y);g.fillText(t,W-fs*0.5,y);y-=fs*1.25}
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));return new File([exifGps(await blob.arrayBuffer(),pos)],camName(),{type:'image/jpeg'})}
+async function withExif(dataUrl,pos){if(!pos)return dataUrl;const b=await (await fetch(dataUrl)).arrayBuffer();const out=new Uint8Array(exifGps(b,pos));let s='';for(let i=0;i<out.length;i+=8192)s+=String.fromCharCode(...out.subarray(i,i+8192));return 'data:image/jpeg;base64,'+btoa(s)}
+$('#iPhoto').onchange=$('#iPhotoA').onchange=async e=>{const f0=e.target.files[0];if(!f0)return;const cam=e.target.id==='iPhoto';
+  if(!cam){camFile=null;$('#iPhSave').hidden=true;try{setPhoto({data:await shrinkPhoto(f0)})}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}return}
+  toast('กำลังหาพิกัดและประทับลงรูป…');let f,pos=null;try{f=await stampPhoto(f0);pos=lastGps}catch{f=new File([f0],camName(),{type:f0.type||'image/jpeg'})}
+  camFile=f;$('#iPhSave').hidden=false;
+  if(!isIOS){dlFile(f);toast(pos?'บันทึกรูปพร้อมพิกัดลงเครื่องแล้ว (โฟลเดอร์ ดาวน์โหลด)':'บันทึกรูปลงเครื่องแล้ว แต่ไม่มีพิกัด: เปิดตำแหน่ง (GPS) แล้วอนุญาตให้แอปใช้ตำแหน่ง')}else if(!pos)toast('ไม่มีพิกัด: เปิดตำแหน่ง (GPS) แล้วอนุญาตให้แอปใช้ตำแหน่ง');
+  try{setPhoto({data:await withExif(await shrinkPhoto(f),pos)})}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}};
 /* ---------- cute sound effects (Web Audio, no files) ---------- */
 let SFX=null;
 function cuteSfx(kind){try{
