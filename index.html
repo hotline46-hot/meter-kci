@@ -751,7 +751,8 @@ $('#mrmFile').addEventListener('change',async e=>{const files=[...e.target.files
   msg.textContent='✓ อัปเดตแล้ว '+rows.length+' ราย'+(all>rows.length?' (ข้ามสายอื่น '+(all-rows.length)+')':'')+' · ฐานข้อมูลมีทั้งหมด '+res.total+' ราย'});
 function startEdit(id){const r=allRows.find(x=>x.id===id);if(!r)return;if((r.kind||'replace')!==kind)setKind(r.kind||'replace');for(const[k,sl]of[['tambon','#iTb'],['job','#iJob'],['cause','#iCause'],['typeOld','#iTOld'],['typeNew','#iTNew'],['by','#iBy']]){const cs=$(sl);if(r[k]&&![...cs.options].some(o=>o.value===r[k])){const o=document.createElement('option');o.textContent=r[k];cs.appendChild(o)}}for(const k in F)$(F[k]).value=r[k]||'';$('#iGeo').value=r.lat!=null&&r.lat!==''?r.lat+', '+r.lng:'';updLabels();setPhoto(r._photo?{data:r._photo}:r.photo?{keep:1,url:photoUrl(r.photo,'w400')}:null);editId=id;$('#formTitle').textContent='แก้ไขรายการ '+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));$('#save').textContent='บันทึกการแก้ไข';$('#cancelEdit').hidden=false;$('#formMsg').textContent='';tab('add');$('#iCa').focus()}
 $('#cancelEdit').onclick=()=>{resetForm();tab('find')};
-$('#form').addEventListener('submit',async e=>{e.preventDefault();
+function padCa(){const el=$('#iCa'),v=el.value.trim();if(/^[1-9]\d{10}$/.test(v))el.value='0'+v}$('#iCa').addEventListener('blur',padCa);
+$('#form').addEventListener('submit',async e=>{e.preventDefault();padCa();
   const r={};for(const k in F)r[k]=$(F[k]).value.trim();
   if(kind==='install'&&!r.job){$('#formMsg').textContent='เลือกประเภทงาน';return}
   const UP=kind==='install'&&TWO(r.job);
