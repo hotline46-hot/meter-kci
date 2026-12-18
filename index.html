@@ -400,6 +400,8 @@ header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;
 .wait{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:99px;background:#fff1d6;color:#8a4b00;font-size:12px;font-weight:700;font-family:inherit;white-space:nowrap}
 .status.wq{background:#f2a93b33!important;box-shadow:inset 0 0 0 1px #f2a93b88;cursor:pointer}
 .svc em{font-style:normal;font-size:13px;opacity:.85}
+.svc .svb{display:flex;gap:8px;justify-content:center;margin-top:14px}.svc .svb button{margin-top:0;padding:10px 18px}.svc .svb .sh{background:#ffffff;color:#2c1247}
+.cva .sh{background:linear-gradient(135deg,#ffc35c,#f28c00);color:#2a1500;border:0;font-weight:700}.cva .ghost{flex:0 0 22%!important}
 .photo .pl{font-weight:600;font-size:14px}.photo .pl small{font-weight:400;opacity:.7}.photo .pr{display:flex;gap:10px;margin-top:6px;align-items:center;position:relative}
 .photo img{width:84px;height:84px;border-radius:14px;object-fit:cover;border:2px solid var(--line,#e4e0ec);flex:none}
 .photo .pa{flex:.7}.photo .pb{flex:1;min-height:64px;border:2px dashed #b9a5d6;border-radius:14px;background:#f7f2fd;color:#5b2a91;font:inherit;font-weight:700;cursor:pointer}
@@ -948,13 +950,28 @@ function savedPop(edit,r){
   const w=document.createElement('div');w.className='svpop';w.setAttribute('role','status');
   if(fest){w.style.setProperty('--s1',cs.getPropertyValue('--nv1'));w.style.setProperty('--s2',cs.getPropertyValue('--nv2'));w.style.setProperty('--sa',cs.getPropertyValue('--nva'))}
   const tag=document.querySelector('.ftag')?.textContent||'';
-  w.innerHTML=`<div class="svc"><div class="svm"></div><b>${edit?'แก้ไขเรียบร้อย!':'บันทึกแล้ว!'}</b><span>${esc(r.peaNew||r.peaOld?'PEA '+(r.peaNew||r.peaOld):'CA '+(r.ca||''))}</span>${tag?`<small>${esc(tag)}</small>`:''}<button type="button">ตกลง</button></div>`;
+  w.innerHTML=`<div class="svc"><div class="svm"></div><b>${edit?'แก้ไขเรียบร้อย!':'บันทึกแล้ว!'}</b><span>${esc(r.peaNew||r.peaOld?'PEA '+(r.peaNew||r.peaOld):'CA '+(r.ca||''))}</span>${tag?`<small>${esc(tag)}</small>`:''}<div class="svb"><button type="button" class="sh">📤 ส่งใบงาน</button><button type="button" class="ok">ตกลง</button></div></div>`;
   if(src){const m=src.cloneNode(true);m.removeAttribute('class');m.setAttribute('class','logo');if(src.classList.contains('lr'))happyFace(m);w.querySelector('.svm').appendChild(m)}
   if(r._wait){w.querySelector('b').textContent='เก็บไว้ในเครื่องแล้ว!';w.querySelector('span').insertAdjacentHTML('beforeend','<br><em>ไม่มีเน็ตตอนนี้ แอปจะส่งขึ้นระบบให้เองเมื่อมีเน็ต</em>')}
   document.body.appendChild(w);
   const close=()=>{w.classList.add('out');setTimeout(()=>w.remove(),250)};
-  w.addEventListener('click',close);setTimeout(close,2600);
+  let pre=null,tm=setTimeout(close,6000);cardBlob(r).then(b=>pre=b);
+  w.addEventListener('click',e=>{if(e.target.closest('.sh')){clearTimeout(tm);close();if(pre)shareCard(r,pre);else viewCard(r);return}if(e.target===w||e.target.closest('.ok'))close();else{clearTimeout(tm);tm=setTimeout(close,6000)}});
 }
+async function cardBlob(r){if(!window.html2canvas)return null;const host=document.createElement('div');host.style.cssText='position:fixed;left:-12000px;top:0';host.innerHTML=cardHtml(r);document.body.appendChild(host);
+  try{await document.fonts.ready;const c=await html2canvas(host.firstChild,{scale:2,backgroundColor:'#ffffff'});return await new Promise(res=>c.toBlob(res,'image/png'))}catch{return null}finally{host.remove()}}
+const cardName=r=>(((r.kind||'replace')==='install'?(r.job||'งานติดตั้ง'):'สับเปลี่ยนมิเตอร์')+'_'+(r.peaNew||r.peaOld||r.ca||'')+'_'+(r.date||'')+'.png').replace(/[\\/:*?"<>|]/g,'-');
+function shareText(r){const I=(r.kind||'replace')==='install',nm=((r.fname||'')+' '+(r.lname||'')).trim();
+  const geo=r.lat!==''&&r.lat!=null&&isFinite(r.lat)?(+r.lat).toFixed(6)+','+(+r.lng).toFixed(6):'';
+  return ['📋 ใบงานมิเตอร์ กฟส.คำชะอี',(I?(r.job||'งานติดตั้ง'):'สับเปลี่ยนมิเตอร์ชำรุด'+(r.cause?' ('+r.cause+')':''))+' · '+thDate(r.date),
+    [nm,r.village,r.tambon&&'ต.'+r.tambon].filter(Boolean).join(' · '),r.ca&&'CA '+r.ca,
+    r.peaOld&&(I?'PEA เดิม ':'PEA เก่า ')+r.peaOld+(r.unitOld!==''&&r.unitOld!=null?' · หน่วย '+r.unitOld:''),
+    r.peaNew&&(I?'PEA ':'PEA ใหม่ ')+r.peaNew+(r.typeNew?' · '+r.typeNew:'')+(r.unitNew!==''&&r.unitNew!=null?' · หน่วย '+r.unitNew:''),
+    r.by&&'ผู้ปฏิบัติงาน '+r.by,r.note&&'หมายเหตุ '+r.note,geo&&'📍 https://maps.google.com/?q='+geo].filter(Boolean).join('\n')}
+async function shareCard(r,blob){const text=shareText(r);
+  if(navigator.share){const f=blob?new File([blob],cardName(r),{type:'image/png'}):null;
+    try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}await navigator.share({text});return}catch(e){if(e?.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast('คัดลอกข้อความใบงานแล้ว นำไปวางในไลน์ได้เลย')}catch{toast('เครื่องนี้แชร์ไม่ได้')}}
 /* ---------- job card image ---------- */
 function cardHtml(r){
   const I=(r.kind||'replace')==='install',UP=I&&TWO(r.job),TJ=r.job===TEMPJ;
@@ -971,10 +988,10 @@ function cardHtml(r){
 }
 async function viewCard(r){
   document.querySelector('.cview')?.remove();
-  const v=document.createElement('div');v.className='cview';v.innerHTML='<div class="cvb"><div class="cvi"><p>กำลังสร้างใบงาน…</p></div><div class="cva"><button type="button" class="btn" data-s disabled>💾 บันทึกลงเครื่อง</button><button type="button" class="btn ghost" data-x>ปิด</button></div></div>';document.body.appendChild(v);
+  const v=document.createElement('div');v.className='cview';v.innerHTML='<div class="cvb"><div class="cvi"><p>กำลังสร้างใบงาน…</p></div><div class="cva"><button type="button" class="btn sh" data-sh>📤 ส่งใบงาน</button><button type="button" class="btn" data-s disabled>💾 บันทึก</button><button type="button" class="btn ghost" data-x>ปิด</button></div></div>';document.body.appendChild(v);
   const close=()=>{v.remove();if(url)URL.revokeObjectURL(url)};let url=null,blob=null;
   v.addEventListener('click',e=>{if(e.target===v||e.target.closest('[data-x]'))close()});
-  const nm=(((r.kind||'replace')==='install'?(r.job||'งานติดตั้ง'):'สับเปลี่ยนมิเตอร์')+'_'+(r.peaNew||r.peaOld||r.ca||'')+'_'+(r.date||'')+'.png').replace(/[\\/:*?"<>|]/g,'-');
+  const nm=cardName(r);v.querySelector('[data-sh]').onclick=()=>shareCard(r,blob);
   if(!window.html2canvas){v.querySelector('.cvi').innerHTML='<p>ตัวสร้างรูปยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง</p>';return}
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-12000px;top:0';host.innerHTML=cardHtml(r);document.body.appendChild(host);
   try{await document.fonts.ready;const c=await html2canvas(host.firstChild,{scale:2,backgroundColor:'#ffffff'});blob=await new Promise(res=>c.toBlob(res,'image/png'));url=URL.createObjectURL(blob);
