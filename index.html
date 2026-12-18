@@ -369,6 +369,13 @@ header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;
 @media(prefers-reduced-motion:reduce){header .hbolt{animation:none}header .hspark{display:none}}
 @media(max-width:480px){header .hdeco{width:62%;top:-4px;opacity:.6}header .brand h1{font-size:25px}header .brand h1::after{width:48px;height:3px}}
 @media(max-width:480px){body .form label:has(#iJob),body .form label:has(#iCause),body .form label:has(#iDate){grid-column:auto!important;min-width:0}body .form #iJob,body .form #iCause{min-width:0;width:100%;text-overflow:ellipsis}}
+.tmpq{margin:10px 0 4px;background:var(--surf);border:1.5px solid light-dark(#f2c27a,#7a5520);border-radius:16px;overflow:hidden}
+.tmpq summary{cursor:pointer;padding:10px 14px;font-weight:600;color:light-dark(#8a4b00,#ffc35c);background:light-dark(#fff6e6,#2a1f10);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tmpq summary::-webkit-details-marker{display:none}.tmpq summary:after{content:"▾";margin-left:auto;transition:transform .2s}.tmpq[open] summary:after{transform:rotate(180deg)}
+.tmpq summary b{background:linear-gradient(135deg,#ffc35c,#f28c00);color:#2a1500;border-radius:99px;padding:0 10px;font-size:13px}
+.tmpi{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:10px 14px;border:0;border-top:1px solid var(--line);border-left:5px solid #8b5cf6;background:var(--surf);color:var(--ink);font:inherit;cursor:pointer}
+.tmpi.old{border-left-color:#f28c00}.tmpi .mono{color:light-dark(#3b1a5e,#c9b3ec)}.tmpi small{color:var(--mute);font-size:12.5px}
+.tmpd{flex:none;border-radius:99px;padding:1px 10px;font-size:12.5px;font-weight:700;background:light-dark(#efe6f8,#2c2140);color:light-dark(#3b1a5e,#c9b3ec)}.tmpi.old .tmpd{background:light-dark(#fff0dc,#3a2810);color:light-dark(#b45f00,#ffc35c)}
 .svpop{--s1:#4a2275;--s2:#2c1247;--sa:#ffd35c;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#1a0a2e66;backdrop-filter:blur(3px);animation:svIn .2s ease}
 .svpop.out{opacity:0;transition:opacity .25s}
 .svc{position:relative;width:min(300px,84vw);padding:22px 20px 18px;border-radius:26px;text-align:center;color:#fff;background:linear-gradient(160deg,var(--s1),var(--s2));box-shadow:0 18px 50px #0007,inset 0 0 0 1px #ffffff2a;animation:svPop .45s cubic-bezier(.2,1.4,.4,1)}
@@ -466,6 +473,7 @@ body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{widt
     <select id="fMode" aria-label="ช่วงเวลา"><option value="m">เดือน</option><option value="w">สัปดาห์</option><option value="d">วัน</option></select><select id="fMonth" aria-label="กรองตามเดือน"><option value="">ทุกเดือน</option></select><input type="date" id="fDate" aria-label="เลือกวันที่" hidden>
     <select id="fJob" aria-label="กรองตามงาน"><option value="">ทุกงาน</option><option value="replace">สับเปลี่ยนมิเตอร์ชำรุด</option><option value="install">งานติดตั้ง (ทุกประเภท)</option><option>งานติดตั้งใหม่</option><option>งานไฟเพื่อการเกษตร</option><option>งานเพิ่มขนาด</option><option>งานย้ายจุดติดตั้ง</option><option>งานไฟฟ้าชั่วคราว</option><option>งานยกเลิกไฟชั่วคราวเป็นมิเตอร์ถาวร</option><option>งานเลิกใช้ไฟ</option></select>
   </div>
+  <details class="tmpq" id="tmpQ" hidden><summary>⏳ มิเตอร์ชั่วคราวยังไม่ถอด <b id="tmpN"></b></summary><div id="tmpL"></div></details>
   <p class="hint" id="findInfo"></p>
   <div class="scroll"><table class="tbl stack" id="tbl"><thead><tr><th>วันที่</th><th>งาน</th><th>CA / ผู้ใช้ไฟ</th><th>PEA NO. เก่า</th><th>หน่วยเก่า</th><th>PEA NO. ใหม่ / ติดตั้ง</th><th>หน่วย</th><th>ผู้ปฏิบัติงาน</th><th>หมายเหตุ</th><th></th></tr></thead><tbody></tbody></table></div>
   <div class="empty" id="findEmpty" hidden></div>
@@ -646,8 +654,14 @@ function renderFind(){
   const em=$('#findEmpty');em.hidden=!!part.length;
   em.textContent=allRows.length?'ไม่พบรายการที่ตรงกับ “'+$('#q').value+'” ลองพิมพ์เลขให้สั้นลง หรือเลือก “ทุกเดือน”':'ยังไม่มีข้อมูล เริ่มจากแท็บ “บันทึกรายการ” ';
   $('#findInfo').textContent=allRows.length?(q||m||jb||rg?`พบ ${list.length.toLocaleString('th-TH')} รายการ`:`ทั้งหมด ${list.length.toLocaleString('th-TH')} รายการ เรียงจากวันที่ล่าสุด`):'';
-  $('#more').hidden=list.length<=shown;
+  $('#more').hidden=list.length<=shown;renderTemps();
 }
+const TMPJ='งานไฟฟ้าชั่วคราว';
+function openTemps(){const T=allRows.filter(r=>r.job===TMPJ&&norm(r.peaNew)&&r.date);const t0=Date.parse(today());
+  return T.filter(t=>{const p=norm(t.peaNew);return !allRows.some(o=>o!==t&&(norm(o.peaNew)===p||norm(o.peaOld)===p)&&((o.date||'')>t.date||((o.date||'')===t.date&&(o.at||0)>(t.at||0))))}).map(r=>({r,d:Math.max(0,Math.round((t0-Date.parse(r.date))/864e5))})).sort((a,b)=>b.d-a.d)}
+function renderTemps(){const box=$('#tmpQ');if(!box)return;const L=kind==='install'?openTemps():[];box.hidden=!L.length;if(!L.length)return;$('#tmpN').textContent=L.length+' ลูก';
+  $('#tmpL').innerHTML=L.map(({r,d})=>`<button type="button" class="tmpi${d>30?' old':''}" data-c="${esc(r.id)}"><span><b>${esc(((r.fname||'')+' '+(r.lname||'')).trim()||'–')}</b><br><span class="mono">PEA ${esc(r.peaNew)}</span><br><small>ติดตั้ง ${esc(thDate(r.date))}${r.tambon?' · ต.'+esc(r.tambon):''}</small></span><span class="tmpd">${d?d+' วัน':'วันนี้'}</span></button>`).join('')}
+$('#tmpL').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const rr=allRows.find(x=>x.id===b.dataset.c);if(rr)viewCard(rr)});
 let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{shown=50;renderFind()},120)});
 $('#fMonth').onchange=()=>{shown=50;renderFind()};$('#fJob').onchange=()=>{shown=50;renderFind()};
 function periodRange(){const md=$('#fMode').value;if(md==='m')return null;const v=$('#fDate').value||today();
