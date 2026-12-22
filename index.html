@@ -812,7 +812,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();padCa();
   const old=editId&&allRows.find(x=>x.id===editId);
   r.kind=old?.kind||kind;r.id=editId||newId();if(formPhoto.keep&&old?.photo)r.photo=old.photo;if(formPhoto.data)r._photo=formPhoto.data;r.at=old?.at||Date.now();r.edited=editId?Date.now():undefined;if(!r.edited)delete r.edited;
   $('#save').disabled=true;
-  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));cuteSfx(wasEdit?'edit':'save');savedPop(wasEdit,r);if(wasEdit)tab('find');else{$('#iCa').focus();setTimeout(autoGeo,300)}exportCard(r)}
+  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));cuteSfx(wasEdit?'edit':'save');savedPop(wasEdit,r);if(wasEdit)tab('find');else{$('#iCa').focus();setTimeout(autoGeo,300)}if(!wasEdit)exportCard(r)}
   catch(err){$('#formMsg').textContent='บันทึกไม่สำเร็จ ('+(err.code||err.message)+')'}
   $('#save').disabled=false});
 
