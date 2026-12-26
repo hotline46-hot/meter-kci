@@ -851,7 +851,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();padCa();
   const old=editId&&allRows.find(x=>x.id===editId);
   r.kind=old?.kind||kind;r.id=editId||newId();if(formPhoto.keep&&old?.photo)r.photo=old.photo;if(formPhoto.data)r._photo=formPhoto.data;r.at=old?.at||Date.now();r.edited=editId?Date.now():undefined;if(!r.edited)delete r.edited;
   $('#save').disabled=true;
-  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));cuteSfx(wasEdit?'edit':'save');savedPop(wasEdit,r);if(wasEdit)tab('find');else{$('#iCa').focus();setTimeout(autoGeo,300)}if(!wasEdit)exportCard(r)}
+  try{await put(r);const wasEdit=!!editId;resetForm(true);$('#formMsg').textContent=(wasEdit?'แก้ไขแล้ว: ':'บันทึกแล้ว: ')+(r.ca?'CA '+r.ca:'PEA '+(r.peaOld||r.peaNew));cuteSfx(wasEdit?'edit':'save');setTimeout(()=>sayTH(wasEdit?'แก้ไขเรียบร้อย':'บันทึกแล้ว'),450);savedPop(wasEdit,r);if(wasEdit)tab('find');else{$('#iCa').focus();setTimeout(autoGeo,300)}if(!wasEdit)exportCard(r)}
   catch(err){$('#formMsg').textContent='บันทึกไม่สำเร็จ ('+(err.code||err.message)+')'}
   $('#save').disabled=false});
 
@@ -984,6 +984,10 @@ function cuteSfx(kind){try{
 /* ---------- saved popup with mascot ---------- */
 function happyFace(s){[...s.querySelectorAll('path,circle,ellipse,g')].filter(e=>{const d=e.getAttribute('d')||'',t=e.tagName;return d.startsWith('M42 40')||d.startsWith('M88 30')||(t==='circle'&&['74','75.5'].includes(e.getAttribute('cx')))||(t==='ellipse'&&e.getAttribute('cy')==='56')||(t==='g'&&(e.getAttribute('transform')||'').startsWith('rotate(-25'))}).forEach(e=>e.remove());
   const b=[...s.querySelectorAll('rect')].find(x=>x.getAttribute('y')==='26');b?.insertAdjacentHTML('afterend','<path d="M43 42 q4-5 8 0" fill="none" stroke="#3b1a5e" stroke-width="3.5" stroke-linecap="round"/><path d="M69 42 q4-5 8 0" fill="none" stroke="#3b1a5e" stroke-width="3.5" stroke-linecap="round"/><path d="M52 49 q8 9 16 0 z" fill="#3b1a5e"/><circle cx="41" cy="51" r="4" fill="#f6a5b8"/><circle cx="79" cy="51" r="4" fill="#f6a5b8"/>')}
+/* spoken confirmation in a high, child-like voice (uses the phone's Thai voice; silent if none) */
+const TTS=window.speechSynthesis;try{TTS&&TTS.getVoices();if(TTS)TTS.onvoiceschanged=()=>TTS.getVoices()}catch{}
+function sayTH(t){try{if(!TTS)return;const vs=TTS.getVoices(),v=vs.find(x=>/^th/i.test(x.lang));if(vs.length&&!v)return;
+  const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(v)u.voice=v;u.pitch=1.9;u.rate=1.1;u.volume=1;TTS.cancel();TTS.speak(u)}catch{}}
 function savedPop(edit,r){
   document.querySelector('.svpop')?.remove();
   const hd=document.querySelector('header'),cs=getComputedStyle(hd),fest=hd.dataset.fest;
