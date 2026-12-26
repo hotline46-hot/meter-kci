@@ -388,6 +388,9 @@ header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;
 .hvc .op{border:0;background:none;padding:2px 0 0;color:light-dark(#6d3bb3,#c9b3ec);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .hvc .rl{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:0 8px;margin-left:4px;background:light-dark(#fde8e8,#3a1717);color:var(--bad)}
 .hvw{margin:0 0 12px 34px;background:light-dark(#fff4e0,#2a1f10);border:1.5px solid #f2a93b;border-radius:14px;padding:8px 12px;color:light-dark(#8a4b00,#ffc35c);font-weight:600}
+.trf{display:flex;gap:8px;padding:16px}.trf input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink)}
+.trm{padding:0 16px 12px;color:var(--bad);font-size:14px}.tri{margin:10px 14px;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
+.tri small{color:var(--mute)}.tri .ta{display:flex;gap:8px;margin-top:8px}.tri .ta .btn{min-height:36px;padding:4px 14px;font-size:14px}
 .svpop{--s1:#4a2275;--s2:#2c1247;--sa:#ffd35c;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#1a0a2e66;backdrop-filter:blur(3px);animation:svIn .2s ease}
 .svpop.out{opacity:0;transition:opacity .25s}
 .svc{position:relative;width:min(300px,84vw);padding:22px 20px 18px;border-radius:26px;text-align:center;color:#fff;background:linear-gradient(160deg,var(--s1),var(--s2));box-shadow:0 18px 50px #0007,inset 0 0 0 1px #ffffff2a;animation:svPop .45s cubic-bezier(.2,1.4,.4,1)}
@@ -555,6 +558,9 @@ body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{widt
   <p class="hint" style="margin-top:0">ใน MRM เมนู 5.1 ค้นทีละสาย แล้วกดปุ่ม XLSX ใต้ตาราง จากนั้นเลือกไฟล์ที่ได้ที่นี่ (เลือกหลายไฟล์พร้อมกันได้) ข้อมูลใช้เติมชื่อ ที่อยู่ PEA เก่า ตอนกรอก CA (ต้องใส่รหัสส่งออก)</p>
   <label class="nogeo" style="margin:6px 0"><input type="checkbox" id="mrmOnly" checked> เก็บเฉพาะสายของ กฟส.คำชะอี (MRU ขึ้นต้นด้วย EKCE)</label>
   <div class="row"><input type="file" id="mrmFile" accept=".xlsx,.xls" multiple hidden><button class="btn acc" id="mrmPick" type="button">เลือกไฟล์ XLSX จาก MRM</button><span class="hint" id="mrmMsg" style="margin:0"></span></div>
+  <h2 style="margin-top:28px">🗑️ งานที่ถูกลบ</h2>
+  <p class="hint" style="margin-top:0">ดูงานที่ถูกลบ และกู้คืนกลับเข้าระบบได้ (เฉพาะผู้ดูแล ต้องใส่รหัสถังขยะ)</p>
+  <div class="row"><button class="btn" id="trashBtn" type="button">เปิดดูงานที่ถูกลบ</button></div>
 </section>
 </div></main>
 
@@ -700,6 +706,27 @@ function showHist(k,v){const key=norm(v);if(!key)return;document.querySelector('
   const esck=e=>{if(e.key==='Escape'){close();removeEventListener('keydown',esck)}};addEventListener('keydown',esck)}
 $('#tbl').addEventListener('click',e=>{const a=e.target.closest('.hx');if(a){e.preventDefault();showHist(a.dataset.hk,a.dataset.hv)}});
 $('#tbl').addEventListener('keydown',e=>{const a=e.target.closest?.('.hx');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showHist(a.dataset.hk,a.dataset.hv)}});
+let TCODE='';
+function openTrash(){document.querySelector('.hview')?.remove();
+  const v2=document.createElement('div');v2.className='hview';v2.innerHTML='<div class="hvb" role="dialog" aria-label="งานที่ถูกลบ"><div class="hvh"><b>🗑️ งานที่ถูกลบ</b><div><small>เรียงจากที่ลบล่าสุด</small></div><button type="button" class="x" aria-label="ปิด">✕</button></div><div class="hvl" style="padding:0"></div></div>';
+  document.body.appendChild(v2);const body=v2.querySelector('.hvl');const close=()=>v2.remove();
+  v2.addEventListener('click',e=>{if(e.target===v2||e.target.closest('.x'))close()});
+  const errTx=e=>e==='locked'?'ใส่รหัสผิดหลายครั้ง ระบบล็อก 10 นาที':e==='badaction'?'ต้องอัปเดต Apps Script ก่อน จึงจะใช้เมนูนี้ได้':e==='bad'?'รหัสไม่ถูกต้อง':'เปิดไม่ได้ ('+e+')';
+  const ask=msg=>{body.innerHTML='<form class="trf"><input type="password" autocomplete="off" placeholder="รหัสถังขยะ" aria-label="รหัสถังขยะ"><button class="btn pri" type="submit">เปิด</button></form><div class="trm">'+esc(msg||'')+'</div>';const f=body.querySelector('form');f.querySelector('input').focus();
+    f.onsubmit=e=>{e.preventDefault();const c=f.querySelector('input').value.trim();if(c){TCODE=c;load()}}};
+  const load=async()=>{body.innerHTML='<p style="padding:16px">กำลังโหลด…</p>';let res;
+    try{if(typeof api!=='function')throw Object.assign(new Error('x'),{code:'ใช้ได้เฉพาะแอปออนไลน์'});res=await api({action:'trash',code:TCODE})}catch(e){body.innerHTML='<p style="padding:16px">'+esc(e.code||'ไม่มีอินเทอร์เน็ต')+'</p>';return}
+    if(!res.ok){if(res.error==='bad')TCODE='';return ask(errTx(res.error))}
+    const L=res.rows||[];if(!L.length){body.innerHTML='<p style="padding:16px">ยังไม่มีงานที่ถูกลบ</p>';return}
+    body.innerHTML=L.map((x,i)=>{const r=x.rec,I=(r.kind||'replace')==='install';return `<div class="tri" data-i="${i}"><small>ลบเมื่อ ${esc(x.delAt)}</small><div><b>${esc(I?(r.job||'งานติดตั้ง'):'สับเปลี่ยนมิเตอร์ชำรุด')}</b> · ${esc(thDate(r.date))}</div><small>${esc([((r.fname||'')+' '+(r.lname||'')).trim(),r.ca&&'CA '+r.ca,(r.peaNew||r.peaOld)&&'PEA '+(r.peaNew||r.peaOld),r.by].filter(Boolean).join(' · '))}</small><div class="ta"><button type="button" class="btn" data-v>เปิดใบงาน</button><button type="button" class="btn pri" data-r>กู้คืน</button></div></div>`}).join('');
+    body.onclick=async e=>{const it=e.target.closest('.tri');if(!it)return;const x=L[+it.dataset.i];
+      if(e.target.closest('[data-v]')){viewCard(x.rec);return}
+      const b=e.target.closest('[data-r]');if(!b)return;b.disabled=true;b.textContent='กำลังกู้คืน…';
+      try{const rr=await api({action:'restore',id:x.rec.id,code:TCODE});if(!rr.ok)throw Object.assign(new Error(rr.error),{code:errTx(rr.error)});
+        if(!allRows.some(y=>y.id===x.rec.id))allRows.push(rr.rec||x.rec);refilter();render();it.remove();toast('กู้คืนแล้ว: '+((x.rec.peaNew||x.rec.peaOld)?'PEA '+(x.rec.peaNew||x.rec.peaOld):'CA '+(x.rec.ca||'')))}
+      catch(err){b.disabled=false;b.textContent='กู้คืน';toast('กู้คืนไม่สำเร็จ ('+(err.code||err.message)+')')}}};
+  TCODE?load():ask('')}
+$('#trashBtn').onclick=openTrash;
 const TMPJ='งานไฟฟ้าชั่วคราว';
 function openTemps(){const T=allRows.filter(r=>r.job===TMPJ&&norm(r.peaNew)&&r.date);const t0=Date.parse(today());
   return T.filter(t=>{const p=norm(t.peaNew);return !allRows.some(o=>o!==t&&(norm(o.peaNew)===p||norm(o.peaOld)===p)&&((o.date||'')>t.date||((o.date||'')===t.date&&(o.at||0)>(t.at||0))))}).map(r=>({r,d:Math.max(0,Math.round((t0-Date.parse(r.date))/864e5))})).sort((a,b)=>b.d-a.d)}

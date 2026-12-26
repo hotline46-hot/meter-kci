@@ -1,12 +1,14 @@
 /**
  * Backend for the meter-register app (GitHub Pages) — stores records in this Google Sheet.
- * Passcodes live in Script Properties (SAVE_CODE, EXPORT_CODE), never in the public repo.
+ * Passcodes live in Script Properties (SAVE_CODE, EXPORT_CODE, TRASH_CODE), never in the public repo.
+ * TRASH_CODE opens the deleted-jobs list (งานที่ถูกลบ); add it by hand in Project Settings > Script Properties.
  * One-time setup: fill the two codes below, run setup() once, then clear them again.
  */
 const SETUP_SAVE_CODE = '';
 const SETUP_EXPORT_CODE = '';
 
 const SHEET = 'ทะเบียนมิเตอร์';
+const TRASH = 'งานที่ถูกลบ';
 const COLS = [
   ['id','รหัสรายการ'],['kind','หมวดงาน'],['date','วันที่ (ค.ศ.)'],['job','ประเภทงาน'],['ca','CA'],
   ['fname','ชื่อ-นามสกุล'],['village','บ้าน/หมู่'],['tambon','ตำบล'],['amphoe','อำเภอ'],['province','จังหวัด'],
@@ -79,10 +81,32 @@ function list_() {
 function codeOk_(kind, code) {
   const c = CacheService.getScriptCache();
   if (Number(c.get('fails') || 0) >= 20) return 'locked';
-  const want = PropertiesService.getScriptProperties().getProperty(kind === 'export' ? 'EXPORT_CODE' : 'SAVE_CODE');
+  const want = PropertiesService.getScriptProperties().getProperty(kind === 'export' ? 'EXPORT_CODE' : kind === 'trash' ? 'TRASH_CODE' : 'SAVE_CODE');
   if (want && String(code || '') === want) return 'ok';
   c.put('fails', String(Number(c.get('fails') || 0) + 1), 600);
   return 'bad';
+}
+
+// deleted jobs are moved here instead of disappearing: column A = deleted at, then the same columns as SHEET
+function trash_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(TRASH);
+  if (!sh) {
+    sh = ss.insertSheet(TRASH);
+    sh.getRange(1, 1, 1, COLS.length + 1).setValues([['ลบเมื่อ'].concat(COLS.map(c => c[1]))]).setFontWeight('bold').setBackground('#fde8e8');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), COLS.length + 1).setNumberFormat('@');
+  }
+  if (sh.getMaxColumns() < COLS.length + 1) sh.insertColumnsAfter(sh.getMaxColumns(), COLS.length + 1 - sh.getMaxColumns());
+  return sh;
+}
+function trashList_() {
+  const t = trash_(); const n = t.getLastRow() - 1;
+  if (n < 1) return [];
+  return t.getRange(2, 1, n, COLS.length + 1).getValues().filter(v => v[1]).map(v => {
+    let d = v[0]; if (d instanceof Date) d = Utilities.formatDate(d, 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
+    return {delAt: String(d || ''), rec: fromRow_(v.slice(1))};
+  }).reverse();
 }
 
 // saves a meter photo (data URL) to Drive, viewable by link; returns the file id
@@ -184,9 +208,10 @@ function doGet() {
 
 function doPost(e) {
   let b; try { b = JSON.parse(e.postData.contents); } catch (_) { return out_({ok: false, error: 'badjson'}); }
-  const chk = codeOk_(b.action === 'check' ? b.kind : b.action === 'mrmPut' ? 'export' : 'save', b.code);
+  const chk = codeOk_(b.action === 'check' ? b.kind : b.action === 'mrmPut' ? 'export' : (b.action === 'trash' || b.action === 'restore') ? 'trash' : 'save', b.code);
   if (chk !== 'ok') return out_({ok: false, error: chk});
   if (b.action === 'check') return out_({ok: true});
+  if (b.action === 'trash') return out_({ok: true, rows: trashList_()});
   if (b.action === 'mrm') return out_({ok: true, rec: mrmFind_(b.q), asof: mrmAsof_()});
   if (b.action === 'mrmPut') { const l = LockService.getScriptLock(); l.waitLock(30000); try { return out_(Object.assign({ok: true}, mrmPut_(b.rows))); } finally { l.releaseLock(); } }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -211,8 +236,23 @@ function doPost(e) {
     }
     if (b.action === 'del') {
       const i = ids.indexOf(String(b.id));
-      if (i >= 0) sh.deleteRow(i + 2);
+      if (i >= 0) {
+        const v = sh.getRange(i + 2, 1, 1, COLS.length).getValues()[0].map(x => x instanceof Date ? Utilities.formatDate(x, 'Asia/Bangkok', 'yyyy-MM-dd') : String(x == null ? '' : x));
+        const t = trash_();
+        t.getRange(t.getLastRow() + 1, 1, 1, COLS.length + 1).setNumberFormat('@').setValues([[fmt_(Date.now())].concat(v)]);
+        sh.deleteRow(i + 2);
+      }
       return out_({ok: true});
+    }
+    if (b.action === 'restore') {
+      const t = trash_(); const m = t.getLastRow() - 1;
+      const tids = m > 0 ? t.getRange(2, 2, m, 1).getValues().map(v => String(v[0])) : [];
+      const j = tids.lastIndexOf(String(b.id));
+      if (j < 0) return out_({ok: false, error: 'notfound'});
+      const v = t.getRange(j + 2, 2, 1, COLS.length).getValues()[0].map(x => x instanceof Date ? Utilities.formatDate(x, 'Asia/Bangkok', 'yyyy-MM-dd') : String(x == null ? '' : x));
+      if (ids.indexOf(String(b.id)) < 0) sh.getRange(sh.getLastRow() + 1, 1, 1, COLS.length).setNumberFormat('@').setValues([v]);
+      t.deleteRow(j + 2);
+      return out_({ok: true, rec: fromRow_(v)});
     }
     return out_({ok: false, error: 'badaction'});
   } finally { lock.releaseLock(); }
