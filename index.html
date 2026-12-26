@@ -480,6 +480,7 @@ body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{widt
     <button role="tab" data-t="add" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span class="lf">บันทึกรายการ</span><span class="ls">บันทึก</span></button>
     <button role="tab" data-t="report" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lf">รายงานรายเดือน</span><span class="ls">รายงาน</span></button>
     <button role="tab" class="ex" data-t="io" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span class="lf">ส่งออก Excel</span><span class="ls">Excel</span></button>
+    <button type="button" class="ex" id="trashNav" aria-label="งานที่ถูกลบ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span class="lf">งานที่ถูกลบ</span><span class="ls">ที่ถูกลบ</span></button>
   </nav>
 </div></header>
 
@@ -558,9 +559,6 @@ body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{widt
   <p class="hint" style="margin-top:0">ใน MRM เมนู 5.1 ค้นทีละสาย แล้วกดปุ่ม XLSX ใต้ตาราง จากนั้นเลือกไฟล์ที่ได้ที่นี่ (เลือกหลายไฟล์พร้อมกันได้) ข้อมูลใช้เติมชื่อ ที่อยู่ PEA เก่า ตอนกรอก CA (ต้องใส่รหัสส่งออก)</p>
   <label class="nogeo" style="margin:6px 0"><input type="checkbox" id="mrmOnly" checked> เก็บเฉพาะสายของ กฟส.คำชะอี (MRU ขึ้นต้นด้วย EKCE)</label>
   <div class="row"><input type="file" id="mrmFile" accept=".xlsx,.xls" multiple hidden><button class="btn acc" id="mrmPick" type="button">เลือกไฟล์ XLSX จาก MRM</button><span class="hint" id="mrmMsg" style="margin:0"></span></div>
-  <h2 style="margin-top:28px">🗑️ งานที่ถูกลบ</h2>
-  <p class="hint" style="margin-top:0">ดูงานที่ถูกลบ และกู้คืนกลับเข้าระบบได้ (เฉพาะผู้ดูแล ต้องใส่รหัสถังขยะ)</p>
-  <div class="row"><button class="btn" id="trashBtn" type="button">เปิดดูงานที่ถูกลบ</button></div>
 </section>
 </div></main>
 
@@ -726,7 +724,7 @@ function openTrash(){document.querySelector('.hview')?.remove();
         if(!allRows.some(y=>y.id===x.rec.id))allRows.push(rr.rec||x.rec);refilter();render();it.remove();toast('กู้คืนแล้ว: '+((x.rec.peaNew||x.rec.peaOld)?'PEA '+(x.rec.peaNew||x.rec.peaOld):'CA '+(x.rec.ca||'')))}
       catch(err){b.disabled=false;b.textContent='กู้คืน';toast('กู้คืนไม่สำเร็จ ('+(err.code||err.message)+')')}}};
   TCODE?load():ask('')}
-$('#trashBtn').onclick=openTrash;
+$('#trashNav').onclick=openTrash;
 const TMPJ='งานไฟฟ้าชั่วคราว';
 function openTemps(){const T=allRows.filter(r=>r.job===TMPJ&&norm(r.peaNew)&&r.date);const t0=Date.parse(today());
   return T.filter(t=>{const p=norm(t.peaNew);return !allRows.some(o=>o!==t&&(norm(o.peaNew)===p||norm(o.peaOld)===p)&&((o.date||'')>t.date||((o.date||'')===t.date&&(o.at||0)>(t.at||0))))}).map(r=>({r,d:Math.max(0,Math.round((t0-Date.parse(r.date))/864e5))})).sort((a,b)=>b.d-a.d)}
