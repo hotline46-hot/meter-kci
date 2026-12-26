@@ -576,9 +576,9 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const thDate=s=>{if(!s)return '–';const[y,m,d]=s.split('-');return +d+' '+THs[+m-1]+' '+(+y+543)};
 const ymLabel=ym=>{const[y,m]=ym.split('-');return TH[+m-1]+' '+(+y+543)};
 const TPO=r=>[r.typeOld,r.phaseOld].filter(Boolean).join(' · '),TPN=r=>[r.typeNew,r.phaseNew].filter(Boolean).join(' · ');
-const norm=s=>String(s??'').replace(/[\s-]/g,'').toLowerCase();
+const norm=s=>String(s??'').normalize('NFC').replace(/[\s\-\u200b-\u200d\u2060\ufeff]/g,'').toLowerCase();
 const THF={'ณ':'น','ศ':'ส','ษ':'ส','ซ':'ส','ฎ':'ด','ฏ':'ต','ฐ':'ท','ฑ':'ท','ฒ':'ท','ธ':'ท','ญ':'ย','ฆ':'ค','ฌ':'ช','ภ':'พ','ฬ':'ล','ฦ':'ล'};
-const loose=s=>String(s??'').toLowerCase().replace(/[.\s\-]/g,'').replace(/^(นางสาว|เด็กชาย|เด็กหญิง|นาย|นาง|นส|ดช|ดญ|คุณ|mr|mrs|ms|miss)/,'').replace(/[ก-ฮ][ิุ]?์/g,'').replace(/[่้๊๋็ํ]/g,'').replace(/[ณศษซฎฏฐฑฒธญฆฌภฬฦ]/g,c=>THF[c]);
+const loose=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[.\s\-\u200b-\u200d\u2060\ufeff]/g,'').replace(/^(นางสาว|เด็กชาย|เด็กหญิง|นาย|นาง|นส|ดช|ดญ|คุณ|mr|mrs|ms|miss)/,'').replace(/[ก-ฮ][ิุ]?์/g,'').replace(/[่้๊๋็]/g,'').replace(/ํา/g,'ำ').replace(/ํ/g,'').replace(/[ณศษซฎฏฐฑฒธญฆฌภฬฦ]/g,c=>THF[c]);
 
 let isOwner=false;const pdfScope={};let allRows=[],rows=[];let kind='replace';try{kind=localStorage.getItem('meter-kind')==='install'?'install':'replace'}catch{}
 const KN={replace:'สับเปลี่ยนมิเตอร์ชำรุด',install:'ติดตั้งมิเตอร์'};
@@ -660,18 +660,32 @@ function renderFind(){
   else{const cm=today().slice(0,7),km=m||cm;$('#kMonth').textContent=rows.filter(r=>(r.date||'').startsWith(km)).length.toLocaleString('th-TH');$('#kMonthL').textContent=km===cm?'เดือน'+TH[+km.slice(5)-1]:ymLabel(km)}
   let list=[...allRows].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
   if(jb==='replace'||jb==='install')list=list.filter(r=>(r.kind||'replace')===jb);else if(jb)list=list.filter(r=>r.job===jb);
+  const base=list;
   if(m)list=list.filter(r=>(r.date||'').startsWith(m));
   if(rg)list=list.filter(r=>r.date>=rg[0]&&r.date<=rg[1]);
-  const qt=$('#q').value.trim().toLowerCase();
-  const lq=loose($('#q').value);if(q)list=list.filter(r=>norm(r.ca).includes(q)||norm(r.peaOld).includes(q)||norm(r.peaNew).includes(q)||norm(r.pos).includes(q)||norm(r.line)===q||[r.fname,r.lname,(r.fname||'')+(r.lname||''),r.village,r.tambon].some(v=>v&&(norm(v).includes(q)||(lq.length>1&&loose(v).includes(lq)))));
+  const qt=$('#q').value.trim().toLowerCase();let fnote='';
+  if(q){const lq=loose($('#q').value),toks=$('#q').value.split(/[\s,]+/).map(loose).filter(t=>t.length>1);
+    const hit=r=>{if(norm(r.ca).includes(q)||norm(r.peaOld).includes(q)||norm(r.peaNew).includes(q)||norm(r.pos).includes(q)||norm(r.line)===q)return true;
+      if([r.fname,r.lname,(r.fname||'')+(r.lname||''),r.village,r.tambon].some(v=>v&&(norm(v).includes(q)||(lq.length>1&&loose(v).includes(lq)))))return true;
+      if(toks.length>1){const hay=loose([r.fname,r.lname,r.village,r.tambon,r.ca,r.peaOld,r.peaNew].join(' '));return toks.every(t=>hay.includes(t))}return false};
+    const inP=list.filter(hit);
+    if(inP.length)list=inP;
+    else{const all=(m||rg)?base.filter(hit):[];
+      if(all.length){list=all;fnote='ไม่พบในช่วงเวลาที่เลือก แสดงผลจากทุกเดือน'}
+      else if(lq.length>2&&/[ก-๙a-z]/.test(lq)){const sim=base.map(r=>[r,nameSim(lq,r)]).filter(x=>x[1]>=0.5).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);list=sim;if(sim.length)fnote='ไม่พบชื่อที่ตรงกัน แสดงชื่อใกล้เคียง'}
+      else list=[]}}
   const tb=$('#tbl tbody');const part=list.slice(0,shown);
   tb.innerHTML=part.map(r=>`<tr><td class="num" style="white-space:nowrap">${esc(thDate(r.date))}${r._wait?'<br><span class="wait">⏳ รอส่ง</span>':''}</td><td>${(r.kind||'replace')==='install'?`<span class="kb n">ติดตั้ง</span><br>${esc(r.job)}${r.pos||r.line?`<br><span class="pill">${esc([r.pos&&'จุด '+r.pos,r.line&&'เฟส '+r.line].filter(Boolean).join(' · '))}</span>`:''}`:`<span class="kb r">สับเปลี่ยน</span>${r.cause?'<br>'+esc(r.cause):''}`}</td><td class="mono">${r.ca?`<a class="hx" role="button" tabindex="0" data-hv="${esc(r.ca)}" data-hk="ca" title="ดูประวัติ">${hl(r.ca,q)}</a>`:''}${r.fname||r.lname?`<div style="font-family:inherit">${hl(((r.fname||'')+' '+(r.lname||'')).trim(),q)}</div>`:''}${r.village||r.tambon?`<div class="hint" style="margin:0;font-family:inherit">${esc([r.village,r.tambon&&('ต.'+r.tambon),r.amphoe&&('อ.'+r.amphoe)].filter(Boolean).join(' '))}</div>`:''}</td><td class="mono">${r.peaOld?`<a class="hx" role="button" tabindex="0" data-hv="${esc(r.peaOld)}" data-hk="pea" title="ดูประวัติ">${hl(r.peaOld,q)}</a>`:''}${(r.typeOld||r.phaseOld)?`<br><span class="pill">${esc(TPO(r))}</span>`:''}</td><td class="num">${esc(r.unitOld)}</td><td class="mono">${r.peaNew?`<a class="hx" role="button" tabindex="0" data-hv="${esc(r.peaNew)}" data-hk="pea" title="ดูประวัติ">${hl(r.peaNew,q)}</a>`:'<span class="pill">ยังไม่ระบุ</span>'}${(r.typeNew||r.phaseNew)?`<br><span class="pill">${esc(TPN(r))}</span>`:''}</td><td class="num">${esc(r.unitNew)}</td><td>${esc(r.by)}</td><td>${esc(r.note)}${r.lat!==''&&r.lat!=null&&isFinite(r.lat)?` <a class="pill" href="https://www.google.com/maps?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">แผนที่ ${(+r.lat).toFixed(5)}, ${(+r.lng).toFixed(5)}</a>`:''}</td><td class="act">${photoThumb(r)}<button class="btn sm ex" data-c="${esc(r.id)}">ใบงาน</button> <button class="btn sm" data-e="${esc(r.id)}">แก้ไข</button> <button class="btn sm del" data-d="${esc(r.id)}">ลบ</button></td></tr>`).join('');
   $('#tbl').hidden=!part.length;
   const em=$('#findEmpty');em.hidden=!!part.length;
   em.textContent=allRows.length?'ไม่พบรายการที่ตรงกับ “'+$('#q').value+'” ลองพิมพ์เลขให้สั้นลง หรือเลือก “ทุกเดือน”':'ยังไม่มีข้อมูล เริ่มจากแท็บ “บันทึกรายการ” ';
-  $('#findInfo').textContent=allRows.length?(q||m||jb||rg?`พบ ${list.length.toLocaleString('th-TH')} รายการ`:`ทั้งหมด ${list.length.toLocaleString('th-TH')} รายการ เรียงจากวันที่ล่าสุด`):'';
+  $('#findInfo').textContent=allRows.length?(fnote?`${fnote} · พบ ${list.length.toLocaleString('th-TH')} รายการ`:q||m||jb||rg?`พบ ${list.length.toLocaleString('th-TH')} รายการ`:`ทั้งหมด ${list.length.toLocaleString('th-TH')} รายการ เรียงจากวันที่ล่าสุด`):'';
   $('#more').hidden=list.length<=shown;renderTemps();
 }
+function bigr(s){const g=new Map();for(let i=0;i<s.length-1;i++){const k=s.slice(i,i+2);g.set(k,(g.get(k)||0)+1)}return g}
+function dice(a,b){if(a.length<2||b.length<2)return 0;const A=bigr(a),B=bigr(b);let n=0;for(const[k,v]of A)n+=Math.min(v,B.get(k)||0);return 2*n/(a.length+b.length-2)}
+function nameSim(lq,r){const full=((r.fname||'')+' '+(r.lname||'')).trim();if(!full)return 0;const parts=full.split(/\s+/).map(loose).filter(Boolean),whole=loose(full);
+  let best=dice(lq,whole);for(let i=0;i<parts.length;i++){best=Math.max(best,dice(lq,parts[i]));if(i+1<parts.length)best=Math.max(best,dice(lq,parts[i]+parts[i+1]))}return best}
 function showHist(k,v){const key=norm(v);if(!key)return;document.querySelector('.hview')?.remove();
   const L=allRows.filter(r=>k==='ca'?norm(r.ca)===key:(norm(r.peaOld)===key||norm(r.peaNew)===key)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));
   const last=L[L.length-1],isP=k==='pea';let sub='';if(isP){const z=[...L].reverse().find(r=>norm(r.peaNew)===key);const ty=z?[z.typeNew,z.phaseNew].filter(Boolean).join(' · '):'';sub=[ty,L.length+' งาน'].filter(Boolean).join(' · ')}else{const nm=last?((last.fname||'')+' '+(last.lname||'')).trim():'';sub=[nm,L.length+' งาน'].filter(Boolean).join(' · ')}
