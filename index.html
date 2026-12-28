@@ -387,7 +387,7 @@ header .brand h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;
 .hvc{flex:1;min-width:0;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:9px 12px;box-shadow:var(--shadow)}.hvc small{color:var(--mute)}
 .hvc .op{border:0;background:none;padding:2px 0 0;color:light-dark(#6d3bb3,#c9b3ec);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .hvc .rl{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:0 8px;margin-left:4px;background:light-dark(#fde8e8,#3a1717);color:var(--bad)}
-.hvg{margin:4px 0 10px;padding:6px 12px;border-radius:12px;background:light-dark(#efe6f8,#2c2140);color:light-dark(#3b1a5e,#c9b3ec);font-weight:700}.hvg small{display:block;font-weight:500;font-family:"IBM Plex Mono",monospace;font-size:13px}
+.hvg{margin:4px 0 10px;padding:6px 12px;border-radius:12px;background:light-dark(#efe6f8,#2c2140);color:light-dark(#3b1a5e,#c9b3ec);font-weight:700}.hvg .ad{display:block;font-weight:500;font-size:13px}.hvg small{display:block;font-weight:500;font-family:"IBM Plex Mono",monospace;font-size:13px}
 .hvw{margin:0 0 12px 34px;background:light-dark(#fff4e0,#2a1f10);border:1.5px solid #f2a93b;border-radius:14px;padding:8px 12px;color:light-dark(#8a4b00,#ffc35c);font-weight:600}
 .trf{display:flex;gap:8px;padding:16px}.trf input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink)}
 .trm{padding:0 16px 12px;color:var(--bad);font-size:14px}.tri{margin:10px 14px;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
@@ -694,6 +694,7 @@ function nameSim(lq,r){const full=((r.fname||'')+' '+(r.lname||'')).trim();if(!f
 function meterGroups(L){const par=L.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),own=new Map();
   L.forEach((r,i)=>[r.peaOld,r.peaNew].map(norm).filter(Boolean).forEach(p=>{if(own.has(p))par[f(i)]=f(own.get(p));else own.set(p,i)}));
   const m=new Map();L.forEach((r,i)=>{const k=f(i);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return [...m.values()]}
+function grpAddr(g){const r=[...g].reverse().find(x=>x.village||x.tambon);return r?[r.village,r.tambon&&'ต.'+r.tambon].filter(Boolean).join(' '):''}
 function grpPeas(g){const o=[];g.forEach(r=>[r.peaOld,r.peaNew].forEach(p=>{if(p&&!o.includes(p))o.push(p)}));return o}
 function showHist(k,v){const key=norm(v);if(!key)return;document.querySelector('.hview')?.remove();
   const L=allRows.filter(r=>k==='ca'?norm(r.ca)===key:(norm(r.peaOld)===key||norm(r.peaNew)===key)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));
@@ -704,7 +705,7 @@ function showHist(k,v){const key=norm(v);if(!key)return;document.querySelector('
   const ttl=r=>(r.kind||'replace')==='replace'?'สับเปลี่ยนมิเตอร์ชำรุด':(r.job||'งานติดตั้ง');
   const det=r=>[((r.fname||'')+' '+(r.lname||'')).trim(),r.village||(r.tambon&&'ต.'+r.tambon),(r.kind||'replace')==='replace'&&r.cause,!isP&&(r.peaOld&&r.peaNew&&r.peaOld!==r.peaNew?'PEA '+r.peaOld+' → '+r.peaNew:(r.peaNew||r.peaOld)&&'PEA '+(r.peaNew||r.peaOld))].filter(Boolean).map(esc).join(' · ');
   let wait='';if(isP&&last&&last.job===TMPJ&&norm(last.peaNew)===key){const d=Math.max(0,Math.round((Date.parse(today())-Date.parse(last.date))/864e5));wait=`<div class="hvw">⏳ ยังไม่ถอด · ${d?d+' วัน':'ติดตั้งวันนี้'}</div>`}
-  const v2=document.createElement('div');v2.className='hview';v2.innerHTML=`<div class="hvb" role="dialog" aria-label="ประวัติ"><div class="hvh"><b>${isP?'ประวัติมิเตอร์':'ประวัติผู้ใช้ไฟ'}</b><div class="mono">${isP?'PEA':'CA'} ${esc(v)}</div><small>${sub}</small><button type="button" class="x" aria-label="ปิด">✕</button></div><div class="hvl">${G.map((g,gi)=>`${G.length>1?`<div class="hvg">มิเตอร์ชุดที่ ${gi+1}<small>${esc(grpPeas(g).map(x=>'PEA '+x).join(' · ')||'ไม่ระบุ PEA')}</small></div>`:''}<div>${g.map(r=>`<div class="hve" style="--c:${col(r)}"><span class="hvd"></span><div class="hvc"><small>${esc(thDate(r.date))}</small><div><b>${esc(ttl(r))}</b>${role(r)}</div>${det(r)?`<small>${det(r)}</small><br>`:''}<button type="button" class="op" data-c="${esc(r.id)}">เปิดใบงาน ›</button></div></div>`).join('')}</div>`).join('')}${wait}</div></div>`;
+  const v2=document.createElement('div');v2.className='hview';v2.innerHTML=`<div class="hvb" role="dialog" aria-label="ประวัติ"><div class="hvh"><b>${isP?'ประวัติมิเตอร์':'ประวัติผู้ใช้ไฟ'}</b><div class="mono">${isP?'PEA':'CA'} ${esc(v)}</div><small>${sub}</small><button type="button" class="x" aria-label="ปิด">✕</button></div><div class="hvl">${G.map((g,gi)=>`${G.length>1?`<div class="hvg">มิเตอร์ชุดที่ ${gi+1}<small>${esc(grpPeas(g).map(x=>'PEA '+x).join(' · ')||'ไม่ระบุ PEA')}</small>${grpAddr(g)?`<span class="ad">📍 ${esc(grpAddr(g))}</span>`:''}</div>`:''}<div>${g.map(r=>`<div class="hve" style="--c:${col(r)}"><span class="hvd"></span><div class="hvc"><small>${esc(thDate(r.date))}</small><div><b>${esc(ttl(r))}</b>${role(r)}</div>${det(r)?`<small>${det(r)}</small><br>`:''}<button type="button" class="op" data-c="${esc(r.id)}">เปิดใบงาน ›</button></div></div>`).join('')}</div>`).join('')}${wait}</div></div>`;
   document.body.appendChild(v2);const close=()=>v2.remove();
   v2.addEventListener('click',e=>{if(e.target===v2||e.target.closest('.x'))return close();const b=e.target.closest('[data-c]');if(b){const rr=allRows.find(x=>x.id===b.dataset.c);close();if(rr)viewCard(rr)}});
   const esck=e=>{if(e.key==='Escape'){close();removeEventListener('keydown',esck)}};addEventListener('keydown',esck)}
@@ -774,7 +775,8 @@ function autofill(src){
   const r=hits.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.at||0)-(+a.at||0))[0];
   // the meter that is on this CA now = the newest one installed there
   const removed=src==='pea'&&P(r.peaOld)===pea&&P(r.peaNew)!==pea;
-  let n=0;
+  let n=0;const ng=src==='ca'?meterGroups(hits).length:1;
+  if(ng>1){afSet('#iFn',r.fname);afHint('⚠ CA นี้มี '+ng+' มิเตอร์ ที่อยู่อาจไม่ตรงกัน เติมให้แค่ชื่อ กรุณากรอกที่อยู่และ PEA เอง');const h=$('#afHint');h.classList.add('warn');h.dataset.app=h.textContent;return}
   if(src==='pea')n+=afSet('#iCa',r.ca);
   n+=afSet('#iFn',r.fname)+afSet('#iVil',r.village)+afSet('#iTb',r.tambon);
   if(r.lat!==''&&r.lat!=null&&!$('#iNoGeo').checked)n+=afSet('#iGeo',r.lat+', '+r.lng);
