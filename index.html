@@ -1248,6 +1248,7 @@ function setKind(k,init){
   if(!init){resetForm();shown=50;selMonth=null}
   $('nav button[data-t=io]').hidden=I;if(I&&!$('#io').hidden)tab('find');
   $('#formTitle').textContent=I?'บันทึกงานติดตั้งมิเตอร์':'บันทึกการสับเปลี่ยนมิเตอร์';
+  $('#fJob').value=k;
   refilter();render();
 }
 document.querySelectorAll('.kinds button').forEach(b=>b.onclick=()=>setKind(b.dataset.k));
