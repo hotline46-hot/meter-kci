@@ -1173,14 +1173,14 @@ function formHtml(r){
   <p>ติดต่อที่สำนักงานการไฟฟ้าส่วนภูมิภาค สาขาอำเภอคำชะอี</p>
   <p class="in">ในวันที่${d(day,60)}เดือน${d(mon,110)}พ.ศ.${d(be,70)}</p>
   <div class="sg"><div>(ลงชื่อ)${d('',160)}ผู้ใช้ไฟ</div><div>(ลงชื่อ)${d('',160)}ผู้ตรวจสอบ</div>
-  <div style="padding-left:6px">(${(()=>{const v=r.fname||'',w=250,need=tw(v);if(need<=w-6)return d(v,w);const fs=Math.max(11,14*(w-6)/need);const two=fs===11&&need*11/14>w-6;return `<span class="d" style="width:${w}px;font-size:${fs.toFixed(1)}px${two?';white-space:normal;line-height:14px;vertical-align:middle':''}">${esc(v)}</span>`})()})</div><div>&nbsp; &nbsp; &nbsp; (${d('',170)})</div>
+  <div style="padding-left:6px">(${(()=>{const v=r.fname||'',w=250,need=tw(v);if(need<=w-6)return d(v,w);const fs=Math.max(11,14*(w-6)/need);const two=fs===11&&need*11/14>w-6;return `<span class="d" style="width:${w}px;font-size:${fs.toFixed(1)}px${two?';white-space:normal;line-height:14px;vertical-align:middle':''}">${esc(v)}</span>`})()})</div><div>&nbsp; &nbsp; &nbsp; (${d('นายโยธิน จำปา',170)})</div>
   <div>(ลงชื่อ)${d('',160)}พยาน</div><div>(ลงชื่อ)${d('',160)}พยาน</div>
-  <div>&nbsp; &nbsp; &nbsp; (${d('',170)})</div><div>&nbsp; &nbsp; &nbsp; (${d('',170)})</div></div>
+  <div>&nbsp; &nbsp; &nbsp; (${d('นายนิรัติศัย รัตนวงศ์',170)})</div><div>&nbsp; &nbsp; &nbsp; (${d('นางสร้อยสุกดา ศิลพูล',170)})</div></div>
   <div class="sg" style="padding-left:0;margin-top:2px"><div>เรียน &nbsp; ผจก.กฟส.คช.</div><div>เรียน &nbsp; ผจก.กฟส.คช.</div>
-  <div style="padding-left:56px">หผ.บต.,หผ.บง.ดำเนินการต่อไป</div><div style="padding-left:24px">รับชำระเงินเลขที่${d('',150)}</div>
+  <div style="padding-left:56px">หผ.บค.,หผ.บง.ดำเนินการต่อไป</div><div style="padding-left:24px">รับชำระเงินเลขที่${d('',150)}</div>
   <div></div><div style="padding-left:24px">ลงวันที่${d('',170)}</div></div>
   <div class="ap"><div>(ลงชื่อ)${d('',140)}</div><div>(ลงชื่อ)${d('',140)}</div><div>(ลงชื่อ)${d('',140)}</div>
-  <div>หผ.บต.กฟส.คช.</div><div>ผจก.กฟส.คช.</div><div>หผ.บง.กฟส.คช.</div>
+  <div>หผ.บค.กฟส.คช.</div><div>ผจก.กฟส.คช.</div><div>หผ.บง.กฟส.คช.</div>
   <div>......../......../........</div><div>......../......../........</div><div>......../......../........</div></div></div>`;
 }
 (()=>{const t=today();$('#fmDay').value=t;$('#fmMon').value=t.slice(0,7)})();
