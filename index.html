@@ -115,7 +115,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .fp h1{text-align:center;font-size:17px;font-weight:700;margin:0 0 4px;text-decoration:underline}
 .fp p{margin:0;white-space:nowrap}.fp .in{padding-left:58px}
 .fp .d{display:inline-block;border-bottom:1.5px dotted #333;text-align:center;color:#0b3a8f;font-weight:600;line-height:18px;padding-top:10px;padding-bottom:6px;vertical-align:-9px;overflow:hidden;white-space:nowrap}
-.fp .ck{display:grid;grid-template-columns:320px 1fr;padding-left:58px}.fp .ck span b{display:inline-block;width:34px;text-align:center;color:#0b3a8f}
+.fp .ck{display:grid;grid-template-columns:320px 1fr;padding-left:58px}.fp .ck>div>div{position:relative}.fp .nz{position:absolute;right:-16px;top:0}.fp .ck span b{display:inline-block;width:34px;text-align:center;color:#0b3a8f}
 .fp .u{text-decoration:underline}.fp .sg{display:grid;grid-template-columns:1fr 1fr;padding-left:58px}.fp .sg div{text-align:left}
 .fp .ap{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;margin-top:4px}
 #fmCard .row{margin-top:8px}
@@ -1156,7 +1156,7 @@ function formHtml(r){
   const vil=r.village||'';const moo=(vil.match(/(?:ม\.|หมู่(?:ที่)?)\s*(\d+)/)||[])[1]||'';const hn=(vil.match(/^\s*(\d+(?:\/\d+)?)(?!\d)/)||[])[1]||'';
   const cz=(r.cause||'').replace(/\s/g,'');const tick=t=>t&&(cz===t.replace(/\s/g,'')||(t==='อื่นๆ'&&cz&&!FC.flat().filter(Boolean).some(x=>x.replace(/\s/g,'')===cz)))?'✓':'&nbsp;';
   const known=FC.flat().filter(Boolean).map(t=>t.replace(/\s/g,''));const isOther=cz&&!known.includes(cz);const other=isOther?' '+r.cause+(r.note?' '+r.note:''):cz==='อื่นๆ'&&r.note?' '+r.note:'';
-  const ck=`<div>${FC.map(([a])=>`<div><span>(<b>${tick(a)}</b>) ${a}</span></div>`).join('')}</div><div><div>PEA(ใหม่) ${d(r.peaNew,190)}</div>${FC.map(([,b])=>b).filter(Boolean).map((b,i)=>`<div><span>(<b>${tick(b)}</b>) ${b}${b==='อื่นๆ'?' '+d(other.trim(),150,'left'):''}</span>${i===0?` &nbsp; หน่วย ${d(r.unitNew,110)}`:''}</div>`).join('')}<div style="margin-top:6px">ขนาด(ใหม่)${d(r.typeNew||'',62)}แอมป์${d(((r.phaseNew||'').match(/(\d)P/)||[])[1]||'',34)}เฟส${d(((r.phaseNew||'').match(/(\d)W/)||[])[1]||'',34)}สาย</div></div>`;
+  const ck=`<div>${FC.map(([a])=>`<div><span>(<b>${tick(a)}</b>) ${a}</span></div>`).join('')}</div><div><div>PEA(ใหม่) ${d(r.peaNew,190)}</div>${FC.map(([,b])=>b).filter(Boolean).map((b,i)=>`<div><span>(<b>${tick(b)}</b>) ${b}${b==='อื่นๆ'?' '+d(other.trim(),150,'left'):''}</span>${i===0?` &nbsp; หน่วย ${d(r.unitNew,110)}`:''}${i===1?`<span class="nz">ขนาด(ใหม่)${d(r.typeNew||'',54)}แอมป์</span>`:''}${i===2?`<span class="nz">${d(((r.phaseNew||'').match(/(\d)P/)||[])[1]||'',40)}เฟส${d(((r.phaseNew||'').match(/(\d)W/)||[])[1]||'',40)}สาย</span>`:''}</div>`).join('')}</div>`;
   return `<div class="fp"><img class="lg" src="${LOGO}" alt=""><h1 style="text-decoration:none">การไฟฟ้าส่วนภูมิภาค สาขาอำเภอคำชะอี</h1>
   <p class="in">ตามที่เจ้าหน้าที่ การไฟฟ้าฯได้ตรวจสอบมิเตอร์เมื่อวันที่${d(day,60)}เดือน${d(mon,110)}พ.ศ.${d(be,70)}</p>
   <p>และตรวจสอบพบมิเตอร์หมายเลขผู้ใช้ไฟ${d(r.ca,135)}${!last||tw(first)>119||tw(last)>124?`ชื่อ${d(nm,288)}`:`ชื่อ${d(first,125)}สกุล${d(last,130)}`}</p>
