@@ -524,7 +524,7 @@ body:not(.ki) .form #iNote{}.photo .pb{min-height:52px!important}.photo img{widt
     <label class="full"><span>ผู้ปฏิบัติงาน / ทีม <span class="req">*</span></span><select id="iBy" required><option value="">— เลือกผู้ปฏิบัติงาน —</option><option>ช่างปฏิบัติงาน (ช่างบรีส)</option><option>ช่างปฏิบัติงาน (ช่างคิว)</option><option>ช่างปฏิบัติงาน (ช่างเฟิส)</option><option>พนักงานช่าง นายโยธิน จำปา</option><option>พนักงานช่าง นายนิรัติศัย รัตนวงศ์</option><option>ทีมแก้กระแสไฟฟ้าขัดข้อง</option></select></label>
     
     
-    <div class="full photo"><span class="pl"><span class="o">รูปมิเตอร์เก่า-ใหม่ถ่ายคู่กัน</span><span class="i">รูปมิเตอร์ที่ติดตั้ง</span> <small>(ไม่บังคับ)</small></span><div class="pr"><img id="iPhImg" alt="" hidden><button type="button" class="pb" id="iPhBtn">📷 ถ่ายรูป</button><button type="button" class="pb pa" id="iPhAlb">🖼️ อัลบั้ม</button><button type="button" class="px" id="iPhDel" hidden aria-label="ลบรูป">✕</button></div><button type="button" class="psave" id="iPhSave" hidden>💾 บันทึกรูปนี้ลงเครื่อง</button><input type="file" id="iPhoto" accept="image/*" capture="environment" hidden><input type="file" id="iPhotoA" accept="image/*" hidden></div>
+    <div class="full photo"><span class="pl"><span class="o">รูปมิเตอร์เก่า-ใหม่ถ่ายคู่กัน</span><span class="i">รูปมิเตอร์ที่ติดตั้ง</span> <small>(ไม่บังคับ · ได้ 2 รูป)</small></span><div class="pr"><img id="iPhImg" alt="" hidden><button type="button" class="pb" id="iPhBtn">📷 ถ่ายรูป</button><button type="button" class="pb pa" id="iPhAlb">🖼️ อัลบั้ม</button><button type="button" class="px" id="iPhDel" hidden aria-label="ลบรูป">✕</button></div><small class="hint" id="iPhN" style="display:none;margin:6px 0 0"></small><button type="button" class="psave" id="iPhSave" hidden>💾 บันทึกรูปนี้ลงเครื่อง</button><input type="file" id="iPhoto" accept="image/*" capture="environment" hidden><input type="file" id="iPhotoA" accept="image/*" hidden></div>
     <label class="full">หมายเหตุ<textarea id="iNote" rows="1" placeholder="แตะเพื่อเขียน"></textarea></label>
     <div class="full warn" id="dup" hidden></div>
     <div class="full row" style="margin-top:0">
@@ -923,7 +923,15 @@ let formPhoto={};
 const photoUrl=(id,sz)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz='+(sz||'w200');
 function photoThumb(r){const src=r._photo||(r.photo&&photoUrl(r.photo));if(!src)return'';const href=r.photo?'https://drive.google.com/file/d/'+encodeURIComponent(r.photo)+'/view':r._photo;
   return `<a class="pth" href="${esc(href)}" target="_blank" rel="noopener" title="ดูรูปมิเตอร์"><img src="${esc(src)}" alt="รูปมิเตอร์" loading="lazy"></a>`}
-function setPhoto(p){formPhoto=p||{};const img=$('#iPhImg');if(!img)return;const u=formPhoto.data||formPhoto.url;img.hidden=!u;if(u)img.src=u;else img.removeAttribute('src');$('#iPhDel').hidden=!u;$('#iPhoto').value='';$('#iPhotoA').value='';if(!u){camFile=null;$('#iPhSave').hidden=true}}
+function setPhoto(p){if(!p||!p._multi){shots=[];shotPos=null}formPhoto=p||{};const img=$('#iPhImg');if(!img)return;const u=formPhoto.data||formPhoto.url;img.hidden=!u;if(u)img.src=u;else img.removeAttribute('src');$('#iPhDel').hidden=!u;$('#iPhoto').value='';$('#iPhotoA').value='';if(!u){camFile=null;$('#iPhSave').hidden=true}const n=$('#iPhN');if(n){n.style.display=u?'block':'none';n.textContent=shots.length>1?'รวม 2 รูปเป็นภาพเดียวแล้ว · กด ✕ เพื่อเริ่มใหม่':'รูปที่ 1/2 · ถ่ายหรือเลือกอีก 1 รูปได้ (ไม่บังคับ)'}}
+let shots=[],shotPos=null;
+async function addShot(d,pos){if(formPhoto.keep||!formPhoto.data)shots=[];if(shots.length>=2)shots=[shots[0]];shots.push(d);if(pos)shotPos=pos;
+  const m=shots.length>1?await mergeShots(shots):shots[0];setPhoto({data:shotPos?await withExif(m,shotPos):m,_multi:true})}
+async function mergeShots(L){const ims=await Promise.all(L.map(u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})));
+  const side=ims.every(i=>i.naturalWidth<=i.naturalHeight),G=8,c=document.createElement('canvas'),g=c.getContext('2d');
+  if(side){const h=Math.min(...ims.map(i=>i.naturalHeight)),ws=ims.map(i=>Math.round(i.naturalWidth*h/i.naturalHeight));c.width=ws[0]+ws[1]+G;c.height=h;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(ims[0],0,0,ws[0],h);g.drawImage(ims[1],ws[0]+G,0,ws[1],h)}
+  else{const w=Math.min(...ims.map(i=>i.naturalWidth)),hs=ims.map(i=>Math.round(i.naturalHeight*w/i.naturalWidth));c.width=w;c.height=hs[0]+hs[1]+G;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(ims[0],0,0,w,hs[0]);g.drawImage(ims[1],0,hs[0]+G,w,hs[1])}
+  const k=Math.min(1,1800/Math.max(c.width,c.height));if(k<1){const c2=document.createElement('canvas');c2.width=Math.round(c.width*k);c2.height=Math.round(c.height*k);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);return c2.toDataURL('image/jpeg',.75)}return c.toDataURL('image/jpeg',.75)}
 async function shrinkPhoto(file){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
   const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
 const notePh=()=>{$('#iNote').placeholder=kind!=='install'&&/^อื่น/.test($('#iCause').value)?'ระบุรายละเอียดสาเหตุ "อื่นๆ"':'แตะเพื่อเขียน'};$('#iCause').addEventListener('change',notePh);
@@ -973,11 +981,11 @@ async function stampPhoto(f0){let pos=null;if(editId){const r=allRows.find(x=>x.
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));return new File([exifGps(await blob.arrayBuffer(),pos)],camName(),{type:'image/jpeg'})}
 async function withExif(dataUrl,pos){if(!pos)return dataUrl;const b=await (await fetch(dataUrl)).arrayBuffer();const out=new Uint8Array(exifGps(b,pos));let s='';for(let i=0;i<out.length;i+=8192)s+=String.fromCharCode(...out.subarray(i,i+8192));return 'data:image/jpeg;base64,'+btoa(s)}
 $('#iPhoto').onchange=$('#iPhotoA').onchange=async e=>{const f0=e.target.files[0];if(!f0)return;const cam=e.target.id==='iPhoto';
-  if(!cam){camFile=null;$('#iPhSave').hidden=true;try{setPhoto({data:await shrinkPhoto(f0)})}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}return}
+  if(!cam){camFile=null;$('#iPhSave').hidden=true;try{await addShot(await shrinkPhoto(f0),null)}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}return}
   toast('กำลังหาพิกัดและประทับลงรูป…');let f,pos=null;try{f=await stampPhoto(f0);pos=lastGps}catch{f=new File([f0],camName(),{type:f0.type||'image/jpeg'})}
   camFile=f;$('#iPhSave').hidden=false;
   if(!isIOS){dlFile(f);toast(pos?'บันทึกรูปพร้อมพิกัดลงเครื่องแล้ว (โฟลเดอร์ ดาวน์โหลด)':'บันทึกรูปลงเครื่องแล้ว แต่ไม่มีพิกัด: เปิดตำแหน่ง (GPS) แล้วอนุญาตให้แอปใช้ตำแหน่ง')}else if(!pos)toast('ไม่มีพิกัด: เปิดตำแหน่ง (GPS) แล้วอนุญาตให้แอปใช้ตำแหน่ง');
-  try{setPhoto({data:await withExif(await shrinkPhoto(f),pos)})}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}};
+  try{await addShot(await shrinkPhoto(f),pos)}catch{toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}};
 /* ---------- cute sound effects (Web Audio, no files) ---------- */
 let SFX=null;
 function cuteSfx(kind){try{
